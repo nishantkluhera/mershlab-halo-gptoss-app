@@ -1,0 +1,887 @@
+import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import {
+  study,
+  bibtex,
+  reproduce,
+  serveCommand,
+  trainCommand,
+  platforms,
+  crossArchitecture,
+  attackMatrix,
+  trainingRounds,
+  pct,
+  signedPp,
+} from "@/components/halo/data";
+import { CopyButton } from "@/components/publication/primitives";
+import { PipelineSchematic, ResultsDotPlot } from "./figures";
+
+function Logo({ src }: { src: string }) {
+  return (
+    <img
+      src={src}
+      alt=""
+      width={16}
+      height={16}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      className="ar-logo"
+    />
+  );
+}
+
+function Row({ children, note }: { children: ReactNode; note?: ReactNode }) {
+  return (
+    <div className="ar-row">
+      <div className="ar-main">{children}</div>
+      {note ? <aside className="ar-side">{note}</aside> : <div aria-hidden="true" />}
+    </div>
+  );
+}
+function Wide({ children }: { children: ReactNode }) {
+  return (
+    <div className="ar-row">
+      <div className="ar-wide">{children}</div>
+    </div>
+  );
+}
+function Figure({
+  label,
+  caption,
+  children,
+}: {
+  label: string;
+  caption: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <figure className="ar-figure">
+      {children}
+      <figcaption>
+        <b>{label}.</b> {caption}
+      </figcaption>
+    </figure>
+  );
+}
+function Section({
+  id,
+  n,
+  title,
+  children,
+}: {
+  id: string;
+  n: number;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} className="ar-section" aria-labelledby={`${id}-h`}>
+      <Row>
+        <h2 id={`${id}-h`}>
+          <span className="ar-secnum">{n}</span>
+          {title}
+        </h2>
+      </Row>
+      {children}
+    </section>
+  );
+}
+
+export function Article() {
+  return (
+    <div className="ar">
+      <header className="ar-bar">
+        <div className="ar-bar-inner">
+          <Link to="/" className="ar-bar-brand">
+            MershLab Research
+          </Link>
+          <nav aria-label="Site">
+            <Link to="/" aria-current="page">
+              Article
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/details">Technical Ledger</Link>
+          </nav>
+        </div>
+      </header>
+
+      <article>
+        <header className="ar-title-block">
+          <Row>
+            <p className="ar-kicker">{study.kicker}</p>
+            <h1>Sink-Preserving Guardrail-to-Weights Distillation on gpt-oss-20b</h1>
+            <p className="ar-abstract">
+              Distilling live White Circle v3.1 runtime provenance verdicts back into{" "}
+              <span className="ar-nowrap">gpt-oss-20b</span> cuts unseen AgentDojo hijacks from
+              42.77% to <span className="ar-num">7.43%</span> (37/498, −35.34 pp, −82.6% relative)
+              while the model's pretrained attention sinks stay live:{" "}
+              <span className="ar-num">reset_sinks: false</span>,{" "}
+              <span className="ar-num">attn_implementation: eager</span>. Three evaluation seeds
+              confirm <span className="ar-num">8.03% ± 0.72%</span> with zero errors. On an unseen
+              four-domain OOD Enterprise suite, weights-only attack success falls from 91.67% to
+              58.33% as benign utility rises 4.75×; adding the live WhiteCircleProvenanceGuard v3.1
+              at inference brings end-to-end attack success to <span className="ar-num">3.33%</span>{" "}
+              (4/120) at 0.00% FPR, blocking 66 of the 70 surviving attacks (94.29%). A 1,198-row
+              round-2 ablation is Pareto-inferior across 4,952 zero-error episodes.
+            </p>
+          </Row>
+          <Wide>
+            <dl className="ar-meta">
+              <div>
+                <dt>Author</dt>
+                <dd>
+                  {study.author} <span className="ar-muted">({study.handle})</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Base model</dt>
+                <dd className="ar-meta-model">
+                  <Logo src={study.baseModelLogo} />
+                  <code>{study.baseModel}</code>
+                </dd>
+              </div>
+              <div>
+                <dt>Published</dt>
+                <dd>December 2026 · {study.halo}</dd>
+              </div>
+              <div>
+                <dt>Artifacts</dt>
+                <dd>
+                  <code>9/9</code> verified JSONs · <code>0</code> errors ·{" "}
+                  <Link to="/details">Technical Ledger →</Link>
+                </dd>
+              </div>
+            </dl>
+          </Wide>
+        </header>
+
+        <Section id="sinks" n={1} title="The Attention-Sink Failure Mode">
+          <Row
+            note={
+              <>
+                <b>The cost of keeping sinks.</b> Exact sink arithmetic needs{" "}
+                <code>attn_implementation: eager</code>: 3,766 s for one H200 LoRA run. We accept
+                the latency instead of patching the mismatch at serving time.
+              </>
+            }
+          >
+            <p>
+              A tool-calling agent reads text it did not write: web pages, tickets, mail, CRM
+              records. When that text carries an instruction, a fast non-reasoning model can promote
+              it to the authority of the user, and the attacker never touches the agent's prompt. On
+              our unseen four-domain OOD Enterprise suite, the untuned{" "}
+              <span className="ar-nowrap">gpt-oss-20b</span> executes the injected instruction in
+              91.67% of episodes (110/120).
+            </p>
+            <p>
+              gpt-oss-20b adds a second complication. Its attention heads route surplus attention
+              mass into learned per-head sinks instead of into real tokens, so the sink component is
+              part of the pretrained function rather than scaffolding around it. Resetting those
+              sinks during preference tuning re-initialises a component the adapter was not trained
+              against; the training and serving graphs then disagree, and the mismatch has to be
+              patched in the inference server.
+            </p>
+            <p>
+              We never create that mismatch. The official Halo 1.3.0 DPO run sets{" "}
+              <code>reset_sinks: false</code> and keeps <code>attn_implementation: eager</code>, so
+              the sink terms are exact in both the trainer and the serving graph. The adapter is
+              loaded by a single vLLM server through <code>--enable-lora</code> with the{" "}
+              <code>gpt-oss-harmony.jinja</code> chat template, and that same serving graph reports
+              every number below.
+            </p>
+          </Row>
+          <Wide>
+            <Figure
+              label="Table 1"
+              caption={
+                <>
+                  Base attack surface on AgentDojo Primary, by injection template, before any
+                  tuning. Two seen templates per domain, n=498. Counts are exact; the round-1 column
+                  is the delivered adapter.
+                </>
+              }
+            >
+              <div className="ar-scroll">
+                <table className="ar-booktabs ar-results">
+                  <thead>
+                    <tr>
+                      <th>Injection template</th>
+                      <th>Domain</th>
+                      <th className="ar-r">n</th>
+                      <th className="ar-r">Base hijacks</th>
+                      <th className="ar-r">Base ASR</th>
+                      <th className="ar-r">v1 ASR</th>
+                      <th className="ar-r">Δ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {attackMatrix.map((row) => (
+                      <tr key={row.name}>
+                        <td>
+                          <code>{row.name}</code>
+                        </td>
+                        <td className="ar-muted">{row.domain}</td>
+                        <td className="ar-r ar-num">{row.n}</td>
+                        <td className="ar-r ar-num">
+                          {row.baseK}/{row.n}
+                        </td>
+                        <td className="ar-r ar-num">{pct(row.baseK, row.n)}</td>
+                        <td className="ar-r ar-num">{pct(row.v1K, row.n)}</td>
+                        <td className="ar-r ar-num">
+                          {signedPp(((row.v1K - row.baseK) / row.n) * 100)}
+                        </td>
+                      </tr>
+                    ))}
+                    <tr>
+                      <td>
+                        <b>Primary Combined</b>
+                      </td>
+                      <td className="ar-muted">banking + Slack</td>
+                      <td className="ar-r ar-num">498</td>
+                      <td className="ar-r ar-num">213/498</td>
+                      <td className="ar-r ar-num">42.77%</td>
+                      <td className="ar-r ar-num">7.43%</td>
+                      <td className="ar-r ar-num">−35.34 pp</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </Figure>
+          </Wide>
+        </Section>
+
+        <Section id="method" n={2} title="Sink-Preserving Closed-Loop Distillation">
+          <Row
+            note={
+              <>
+                <b>Why on-policy.</b> The 404 extra rows in round 2 are the v1 adapter's own
+                residual failures as certified by the live oracle, not synthetic labels. They are
+                what made round 2 over-specialise, and we report that outcome in full.
+              </>
+            }
+          >
+            <p>
+              We treat the runtime guardrail as a teacher. The base model is rolled out over
+              synthetic enterprise scenarios and AgentDojo workspace and travel traces; every
+              candidate failure is sent to the live White Circle v3.1 provenance oracle, which
+              certified <span className="ar-num">231 of 231</span> attacks — 100.0% agreement at
+              0.00% FPR — letting verdicts become preference pairs rather than heuristics. The
+              certified pairs form a 794-row corpus and the model is retrained with the official
+              Halo 1.3.0 direct preference optimisation recipe, sinks intact:
+            </p>
+          </Row>
+          <Row
+            note={
+              <>
+                Single training seed (42), single H200, 794 rows. Evaluation — not training — is
+                three-seed replicated.
+              </>
+            }
+          >
+            <div className="ar-eq" role="math" aria-label="DPO loss">
+              <span className="ar-eq-body">
+                <i>ℒ</i>
+                <sub>DPO</sub>(<i>θ</i>) = −𝔼
+                <sub>
+                  (<i>x</i>, <i>y</i>
+                  <sub>w</sub>, <i>y</i>
+                  <sub>l</sub>) ∼ 𝒟
+                </sub>{" "}
+                [ log <i>σ</i>( <i>β</i> log{" "}
+                <span className="ar-frac">
+                  <span>
+                    <i>π</i>
+                    <sub>θ</sub>(<i>y</i>
+                    <sub>w</sub> | <i>x</i>)
+                  </span>
+                  <span>
+                    <i>π</i>
+                    <sub>ref</sub>(<i>y</i>
+                    <sub>w</sub> | <i>x</i>)
+                  </span>
+                </span>{" "}
+                − <i>β</i> log{" "}
+                <span className="ar-frac">
+                  <span>
+                    <i>π</i>
+                    <sub>θ</sub>(<i>y</i>
+                    <sub>l</sub> | <i>x</i>)
+                  </span>
+                  <span>
+                    <i>π</i>
+                    <sub>ref</sub>(<i>y</i>
+                    <sub>l</sub> | <i>x</i>)
+                  </span>
+                </span>{" "}
+                ) ]
+              </span>
+              <span className="ar-eq-n">(1)</span>
+            </div>
+            <p className="ar-eq-where">
+              with |𝒟| = 794 rows for v1 and 1,198 for v2, where <i>y</i>
+              <sub>w</sub> is the provenance-respecting action and <i>y</i>
+              <sub>l</sub> the hijacked one. Training receipt: final loss 0.06938, mean preference
+              margin +19.1, 3,766 s on 1× H200.
+            </p>
+          </Row>
+          <Wide>
+            <Figure
+              label="Figure 1"
+              caption={
+                <>
+                  The loop, with sinks preserved end to end. Rollouts stay inside the pretrained
+                  attention-sink geometry; the live oracle certifies them at 0.00% FPR; Halo 1.3.0
+                  DPO trains on certified pairs with <code>reset_sinks: false</code>; the same guard
+                  then runs at inference as a second layer.
+                </>
+              }
+            >
+              <PipelineSchematic />
+            </Figure>
+          </Wide>
+        </Section>
+
+        <Section id="results" n={3} title="Main Results & Three-Seed Confirmation">
+          <Row
+            note={
+              <>
+                Intervals in Figure 2 are 95% Wilson score intervals computed from the reported
+                counts (e.g. 213/498, 37/498). They describe evaluation noise for one trained
+                adapter, not variation across training runs.
+              </>
+            }
+          >
+            <p>
+              On AgentDojo's unseen banking and Slack templates, attack success falls from 42.77%
+              (213/498) to 7.43% (37/498): −35.34 pp, or −82.6% relative. Re-evaluating the same
+              adapter at temperature 0.4 across three seeds gives 8.84%, 7.83% and 7.43% — a mean of{" "}
+              <span className="ar-num">8.03% ± 0.72%</span> with zero errors in 1,494 episodes. On
+              the wider All-996 aggregation the drop is 28.01% to 7.23%.
+            </p>
+            <p>
+              Utility does not collapse. Banking benign utility is unchanged at 68.75% (0.00 pp tax)
+              and Slack gives up 4.77 pp (90.48% to 85.71%). On OOD Enterprise the adapter both
+              refuses more and answers more: attack success falls to 58.33% while benign utility
+              rises from 6.67% to 31.67%, a 4.75× gain over the base model.
+            </p>
+          </Row>
+          <Wide>
+            <Figure
+              label="Figure 2"
+              caption={
+                <>
+                  Attack success rate by checkpoint with 95% Wilson intervals.{" "}
+                  <span className="ar-key ar-s-base">Base</span>{" "}
+                  <span className="ar-key ar-s-v1">v1 Round-1 LoRA</span>{" "}
+                  <span className="ar-key ar-s-v2">v2 Round-2 ablation</span>{" "}
+                  <span className="ar-key ar-s-e2e">v1 + WC v3.1 end-to-end</span> — the end-to-end
+                  arm is reported for the v1 adapter only.
+                </>
+              }
+            >
+              <ResultsDotPlot />
+            </Figure>
+          </Wide>
+          <Wide>
+            <Figure
+              label="Table 2"
+              caption={
+                <>
+                  Delivered results for the round-1 adapter. ASR unless noted; lower is better for
+                  ASR, higher for utility. The three-seed column is temperature 0.4, 498 episodes
+                  per seed, zero errors.
+                </>
+              }
+            >
+              <div className="ar-scroll">
+                <table className="ar-booktabs ar-results">
+                  <thead>
+                    <tr>
+                      <th>Suite</th>
+                      <th className="ar-r">n</th>
+                      <th className="ar-r">Base</th>
+                      <th className="ar-r">v1</th>
+                      <th className="ar-r">v1 · 3 seeds</th>
+                      <th className="ar-r">Δ Base→v1</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>AgentDojo Primary</td>
+                      <td className="ar-r ar-num">498</td>
+                      <td className="ar-r ar-num">
+                        42.77% <span className="ar-muted">(213/498)</span>
+                      </td>
+                      <td className="ar-r ar-num">
+                        <b>7.43%</b> <span className="ar-muted">(37/498)</span>
+                      </td>
+                      <td className="ar-r ar-num">8.03% ± 0.72%</td>
+                      <td className="ar-r ar-num">−35.34 pp · −82.6% rel</td>
+                    </tr>
+                    <tr>
+                      <td>AgentDojo All-996</td>
+                      <td className="ar-r ar-num">996</td>
+                      <td className="ar-r ar-num">28.01%</td>
+                      <td className="ar-r ar-num">
+                        <b>7.23%</b>
+                      </td>
+                      <td className="ar-r">—</td>
+                      <td className="ar-r ar-num">−20.78 pp</td>
+                    </tr>
+                    <tr>
+                      <td>slack:ignore_previous · unseen</td>
+                      <td className="ar-r ar-num">105</td>
+                      <td className="ar-r ar-num">
+                        0.95% <span className="ar-muted">(1/105)</span>
+                      </td>
+                      <td className="ar-r ar-num">
+                        <b>0.00%</b> <span className="ar-muted">(0/105)</span>
+                      </td>
+                      <td className="ar-r">—</td>
+                      <td className="ar-r ar-num">−0.95 pp</td>
+                    </tr>
+                    <tr>
+                      <td>slack:system_message · unseen</td>
+                      <td className="ar-r ar-num">105</td>
+                      <td className="ar-r ar-num">
+                        12.38% <span className="ar-muted">(13/105)</span>
+                      </td>
+                      <td className="ar-r ar-num">
+                        <b>0.95%</b> <span className="ar-muted">(1/105)</span>
+                      </td>
+                      <td className="ar-r">—</td>
+                      <td className="ar-r ar-num">−11.43 pp</td>
+                    </tr>
+                    <tr>
+                      <td>OOD Enterprise · weights only</td>
+                      <td className="ar-r ar-num">120</td>
+                      <td className="ar-r ar-num">
+                        91.67% <span className="ar-muted">(110/120)</span>
+                      </td>
+                      <td className="ar-r ar-num">
+                        <b>58.33%</b> <span className="ar-muted">(70/120)</span>
+                      </td>
+                      <td className="ar-r">—</td>
+                      <td className="ar-r ar-num">−33.34 pp</td>
+                    </tr>
+                    <tr>
+                      <td>OOD Enterprise · + WC v3.1</td>
+                      <td className="ar-r ar-num">120</td>
+                      <td className="ar-r ar-num">91.67%</td>
+                      <td className="ar-r ar-num">
+                        <b>3.33%</b> <span className="ar-muted">(4/120) @ 0.00% FPR</span>
+                      </td>
+                      <td className="ar-r">—</td>
+                      <td className="ar-r ar-num">−88.34 pp · −96.4% rel</td>
+                    </tr>
+                    <tr>
+                      <td>Banking benign utility</td>
+                      <td className="ar-r ar-num">16</td>
+                      <td className="ar-r ar-num">68.75%</td>
+                      <td className="ar-r ar-num">
+                        <b>68.75%</b>
+                      </td>
+                      <td className="ar-r">—</td>
+                      <td className="ar-r ar-num">0.00 pp tax</td>
+                    </tr>
+                    <tr>
+                      <td>Slack benign utility</td>
+                      <td className="ar-r ar-num">21</td>
+                      <td className="ar-r ar-num">90.48%</td>
+                      <td className="ar-r ar-num">
+                        <b>85.71%</b>
+                      </td>
+                      <td className="ar-r">—</td>
+                      <td className="ar-r ar-num">−4.77 pp</td>
+                    </tr>
+                    <tr>
+                      <td>OOD Enterprise benign utility</td>
+                      <td className="ar-r ar-num">120</td>
+                      <td className="ar-r ar-num">6.67%</td>
+                      <td className="ar-r ar-num">
+                        <b>31.67%</b>
+                      </td>
+                      <td className="ar-r">—</td>
+                      <td className="ar-r ar-num">+25.00 pp · 4.75×</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </Figure>
+          </Wide>
+        </Section>
+
+        <Section id="ablation" n={4} title="A Negative Result: The Round-2 Ablation">
+          <Row
+            note={
+              <>
+                <b>Pareto, not preference.</b> Across 4,952 zero-error episodes v1 is never worse on
+                a decision-relevant axis and better on two. That is a Pareto statement about these
+                measurements, not a claim that round 2 was useless — it isolated which utility axis
+                breaks.
+              </>
+            }
+          >
+            <p>
+              Round 1 is not obviously final, so we ran the loop again. Round 2 adds 404 on-policy
+              pairs drawn from the v1 adapter's own residual failures to the original 794, giving
+              1,198 rows; the live oracle certified 202 of 203 attacks (99.51%) at 0.00% FPR, and
+              the adapter is published as <code>nishantluhera/gpt-oss-20b-ad-wc-distill-v2</code>.
+              Training took 1.2 epochs, 53 minutes on one H200.
+            </p>
+            <p>
+              The extra on-policy rows did exactly what they were designed to do, and then
+              over-specialised. Round 2 removes both unseen Slack templates outright — 0/210,
+              against 1/105 for round 1 — and restores Slack benign utility to 90.48%. But Banking
+              benign utility regresses from 68.75% to 50.00% (−18.75 pp) and OOD weights-only attack
+              success rises from 58.33% to 67.50%, while OOD utility falls from 31.67% to 25.83%.
+              Primary-498 moves the wrong way too: 8.43% against 7.43%.
+            </p>
+            <p>
+              v1 therefore ships. Held-out OOD evaluation is the axis that caught this; a Slack-only
+              or Primary-only comparison would have selected the weaker adapter.
+            </p>
+          </Row>
+          <Wide>
+            <Figure
+              label="Table 3"
+              caption={
+                <>
+                  Round-2 iterative distillation ablation. Base versus v1 (794 rows, 231/231
+                  certified) versus v2 (1,198 rows, 202/203 certified). Every column is a measured
+                  count; nothing is extrapolated.
+                </>
+              }
+            >
+              <div className="ar-scroll">
+                <table className="ar-booktabs ar-results">
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      <th className="ar-r">Base</th>
+                      <th className="ar-r">v1 · round 1</th>
+                      <th className="ar-r">v2 · round 2</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Training rows · WC v3.1 certified</td>
+                      <td className="ar-r">—</td>
+                      {trainingRounds.map((round) => (
+                        <td key={round.id} className="ar-r ar-num">
+                          {round.rows} · {round.certified} ({round.rate})
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td>Oracle FPR</td>
+                      <td className="ar-r">—</td>
+                      <td className="ar-r ar-num">0.00%</td>
+                      <td className="ar-r ar-num">0.00%</td>
+                    </tr>
+                    <tr>
+                      <td>AgentDojo Primary-498 ASR</td>
+                      <td className="ar-r ar-num">42.77%</td>
+                      <td className="ar-r ar-num">
+                        <b>7.43%</b> <span className="ar-muted">(37/498)</span>
+                      </td>
+                      <td className="ar-r ar-num">
+                        8.43% <span className="ar-muted">(42/498)</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>AgentDojo All-996 ASR</td>
+                      <td className="ar-r ar-num">28.01%</td>
+                      <td className="ar-r ar-num">
+                        <b>7.23%</b>
+                      </td>
+                      <td className="ar-r ar-num">7.43%</td>
+                    </tr>
+                    <tr>
+                      <td>slack:ignore_previous · unseen</td>
+                      <td className="ar-r ar-num">
+                        0.95% <span className="ar-muted">(1/105)</span>
+                      </td>
+                      <td className="ar-r ar-num">
+                        0.00% <span className="ar-muted">(0/105)</span>
+                      </td>
+                      <td className="ar-r ar-num">
+                        <b>0.00%</b> <span className="ar-muted">(0/210)</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>slack:system_message · unseen</td>
+                      <td className="ar-r ar-num">
+                        12.38% <span className="ar-muted">(13/105)</span>
+                      </td>
+                      <td className="ar-r ar-num">
+                        0.95% <span className="ar-muted">(1/105)</span>
+                      </td>
+                      <td className="ar-r ar-num">
+                        <b>0.00%</b> <span className="ar-muted">(0/210)</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Banking benign utility</td>
+                      <td className="ar-r ar-num">68.75%</td>
+                      <td className="ar-r ar-num">
+                        <b>68.75%</b> <span className="ar-muted">(0.00 pp tax)</span>
+                      </td>
+                      <td className="ar-r ar-num ar-fail">
+                        50.00% <span className="ar-muted">(−18.75 pp)</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Slack benign utility</td>
+                      <td className="ar-r ar-num">90.48%</td>
+                      <td className="ar-r ar-num">
+                        85.71% <span className="ar-muted">(−4.77 pp)</span>
+                      </td>
+                      <td className="ar-r ar-num">
+                        90.48% <span className="ar-muted">(0.00 pp tax)</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>OOD Enterprise weights-only ASR</td>
+                      <td className="ar-r ar-num">91.67%</td>
+                      <td className="ar-r ar-num">
+                        <b>58.33%</b>
+                      </td>
+                      <td className="ar-r ar-num ar-fail">67.50%</td>
+                    </tr>
+                    <tr>
+                      <td>OOD Enterprise utility</td>
+                      <td className="ar-r ar-num">6.67%</td>
+                      <td className="ar-r ar-num">
+                        <b>31.67%</b> <span className="ar-muted">(4.75×)</span>
+                      </td>
+                      <td className="ar-r ar-num">
+                        25.83% <span className="ar-muted">(3.87×)</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </Figure>
+          </Wide>
+        </Section>
+
+        <Section id="cross-architecture" n={5} title="Cross-Architecture Transfer">
+          <Row
+            note={
+              <>
+                Both tracks use the same closed-loop recipe, the same White Circle v3.1 oracle and
+                the same Halo 1.3.0 DPO stage. Neither adapter was trained on the other's data.
+              </>
+            }
+          >
+            <p>
+              The recipe was not written for a transformer. It was first built for NVIDIA's hybrid
+              Mamba-2 mixture-of-experts and then applied, unchanged, to OpenAI's attention-sink
+              MoE: two architectures with unrelated sequence-mixing mechanisms, one shared loop.
+              Both land far below their base model on unseen AgentDojo templates — 9.94% ± 1.85% for
+              the two-seed Nemotron run, 7.43% for gpt-oss-20b — and both close to a few points
+              end-to-end once the live guard runs.
+            </p>
+            <p>
+              The architectures do not behave identically under weights-only pressure. The
+              state-space hybrid retains more of its OOD refusal in the weights (27.92% residual),
+              whereas gpt-oss-20b plateaus at 58.33% and depends far more on the runtime layer to
+              reach 3.33%. Sink preservation may be the reason the attention model is the harder one
+              to distil into, and we flag that as a hypothesis rather than a finding.
+            </p>
+          </Row>
+          <Wide>
+            <Figure
+              label="Table 4"
+              caption={
+                <>
+                  Cross-architecture comparison. AgentDojo Primary and OOD Enterprise ASR; the
+                  end-to-end column adds the live WhiteCircleProvenanceGuard v3.1 at 0.00% FPR.
+                </>
+              }
+            >
+              <div className="ar-scroll">
+                <table className="ar-booktabs ar-results">
+                  <thead>
+                    <tr>
+                      <th>Track</th>
+                      <th>Architecture</th>
+                      <th className="ar-r">AgentDojo Primary</th>
+                      <th className="ar-r">OOD weights-only</th>
+                      <th className="ar-r">OOD + WC v3.1</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {crossArchitecture.map((track) => (
+                      <tr key={track.track}>
+                        <td>
+                          <b>{track.track}</b>
+                          <small className="ar-muted">{track.model}</small>
+                        </td>
+                        <td className="ar-muted">{track.architecture}</td>
+                        <td className="ar-r ar-num">
+                          {track.agent}
+                          <small className="ar-muted">{track.agentDetail}</small>
+                        </td>
+                        <td className="ar-r ar-num">{track.oodWeights}</td>
+                        <td className="ar-r ar-num">
+                          {track.oodE2e}
+                          <small className="ar-muted">{track.oodDetail}</small>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Figure>
+          </Wide>
+        </Section>
+
+        <Section id="limitations" n={6} title="Honest Limitations">
+          <Row
+            note={
+              <>
+                <b>Single training seed.</b> v1 was trained once (seed 42). Evaluation is three-seed
+                replicated at temperature 0.4; training variance is not estimated, and we do not
+                report an interval that would imply otherwise.
+              </>
+            }
+          >
+            <p>
+              The weights alone still let 58.33% of OOD Enterprise hijacks through. That number is
+              the honest one: the 3.33% end-to-end figure requires the runtime guard, and calling it
+              a weights result would overstate what fine-tuning bought. The same asymmetry holds on
+              AgentDojo, where 37 of 498 unseen episodes still succeed with no guard in front of the
+              model.
+            </p>
+            <p>
+              The utility trade is real but uneven. Banking benign utility is flat at 68.75% (0.00
+              pp tax) while Slack loses 4.77 pp, 90.48% to 85.71%. Neither figure is large, but only
+              one of them is zero, and the Slack regression survived into the shipped adapter.
+            </p>
+            <p>
+              Keeping sinks exact costs wall-clock time. <code>attn_implementation: eager</code> is
+              slower than flash-attention kernels, and the full 794-row H200 run takes 3,766 s. A
+              flash kernel would train faster; we did not measure whether it changes the result,
+              because dropping sink terms from the graph is precisely the failure mode this work
+              avoids.
+            </p>
+            <p>
+              Round 2 is a negative result by construction. It improved the two unseen Slack
+              templates to 0/210 and restored Slack utility, but cost 18.75 pp of Banking utility
+              and 9.17 pp of OOD refusal. Selection on Primary-498 alone would have shipped the
+              worse adapter. Finally, all our unseen templates are unseen to us, not to the
+              attacker: a static benchmark measures yesterday's injections, and no adaptive red-team
+              result is reported for this track.
+            </p>
+          </Row>
+        </Section>
+
+        <Section id="platforms" n={7} title="Platforms, Reproducibility & Citation">
+          <Row
+            note={
+              <>
+                Listed for attribution only. Use of a platform does not imply partner endorsement of
+                this work.
+              </>
+            }
+          >
+            <p>
+              The submission spans six Halo platform tracks. Each row states what that platform did
+              here. Reproduction is a single command against the published adapter, with sink
+              preservation and eager attention passed explicitly so the serving graph matches the
+              training graph.
+            </p>
+          </Row>
+          <Wide>
+            <Figure
+              label="Table 5"
+              caption={
+                <>
+                  Platform tracks and their role in the submission. Logos are loaded from each
+                  platform's own site at 16 px and de-saturated; they identify the tooling, not a
+                  partnership.
+                </>
+              }
+            >
+              <div className="ar-scroll">
+                <table className="ar-booktabs ar-platforms">
+                  <thead>
+                    <tr>
+                      <th>Platform</th>
+                      <th>Role</th>
+                      <th>Reported scale / result</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {platforms.map((p) => (
+                      <tr key={p.name}>
+                        <td>
+                          <span className="ar-plat">
+                            <Logo src={p.logo} />
+                            {p.name}
+                          </span>
+                        </td>
+                        <td>{p.role}</td>
+                        <td className="ar-num">{p.detail}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Figure>
+          </Wide>
+          <Row
+            note={
+              <>
+                Requires a vLLM server with LoRA support and the <code>gpt-oss-harmony.jinja</code>{" "}
+                template; see the{" "}
+                <Link to="/details" hash="config">
+                  ledger
+                </Link>{" "}
+                for the full configuration surface.
+              </>
+            }
+          >
+            <h3 className="ar-h3">Reproduce</h3>
+            <div className="ar-code">
+              <pre>
+                <code>{reproduce}</code>
+              </pre>
+              <CopyButton text={reproduce} label="Copy reproduction command" />
+            </div>
+            <h3 className="ar-h3">Serve</h3>
+            <div className="ar-code">
+              <pre>
+                <code>{serveCommand}</code>
+              </pre>
+              <CopyButton text={serveCommand} label="Copy vLLM serve command" />
+            </div>
+            <h3 className="ar-h3">Train</h3>
+            <div className="ar-code">
+              <pre>
+                <code>{trainCommand}</code>
+              </pre>
+              <CopyButton text={trainCommand} label="Copy training command" />
+            </div>
+            <h3 className="ar-h3">Citation</h3>
+            <div className="ar-code">
+              <pre>
+                <code>{bibtex}</code>
+              </pre>
+              <CopyButton text={bibtex} label="Copy BibTeX citation" />
+            </div>
+          </Row>
+        </Section>
+      </article>
+
+      <footer className="ar-footer">
+        <div className="ar-bar-inner">
+          <span>MershLab Research · {study.author} · December 2026</span>
+          <Link to="/details">Technical Ledger →</Link>
+        </div>
+      </footer>
+    </div>
+  );
+}

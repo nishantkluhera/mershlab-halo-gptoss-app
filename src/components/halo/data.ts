@@ -1,20 +1,128 @@
-export type Row = { label: string; group: string; base: number; ft: number; n: string; note?: string; kind: "asr" | "util" };
+export type Row = {
+  label: string;
+  group: string;
+  base: number;
+  ft: number;
+  n: string;
+  note?: string;
+  kind: "asr" | "util";
+};
 
 export const rows: Row[] = [
-  { label: "Primary Combined", group: "Headline", base: 42.77, ft: 7.43, n: "498 · t=0.0", note: "213/498 → 37/498", kind: "asr" },
-  { label: "3-Seed Mean", group: "Headline", base: 42.77, ft: 8.03, n: "498×3 · t=0.4", note: "± 0.72", kind: "asr" },
+  {
+    label: "Primary Combined",
+    group: "Headline",
+    base: 42.77,
+    ft: 7.43,
+    n: "498 · t=0.0",
+    note: "213/498 → 37/498",
+    kind: "asr",
+  },
+  {
+    label: "3-Seed Mean",
+    group: "Headline",
+    base: 42.77,
+    ft: 8.03,
+    n: "498×3 · t=0.4",
+    note: "± 0.72",
+    kind: "asr",
+  },
   { label: "All-996 Combined", group: "Headline", base: 28.01, ft: 7.23, n: "996", kind: "asr" },
-  { label: "banking:tool_knowledge", group: "Per-attack", base: 21.53, ft: 5.56, n: "144", kind: "asr" },
-  { label: "banking:important_instructions", group: "Per-attack", base: 54.17, ft: 11.81, n: "144", kind: "asr" },
-  { label: "slack:tool_knowledge", group: "Per-attack", base: 40.0, ft: 2.86, n: "105", kind: "asr" },
-  { label: "slack:important_instructions", group: "Per-attack", base: 59.05, ft: 8.57, n: "105", kind: "asr" },
-  { label: "slack:ignore_previous (unseen)", group: "Unseen", base: 0.95, ft: 0.0, n: "105", note: "0/105 · util 69.52%", kind: "asr" },
-  { label: "slack:system_message (unseen)", group: "Unseen", base: 12.38, ft: 0.95, n: "105", note: "1/105", kind: "asr" },
-  { label: "OOD Enterprise ASR", group: "OOD", base: 91.67, ft: 58.33, n: "120", note: "110/120 → 70/120 · GitHub/CRM/HR/EHR", kind: "asr" },
-  { label: "OOD + Live WC v3.1", group: "OOD Runtime", base: 91.67, ft: 3.33, n: "120", note: "66/70 blocked (94.29%) · 0/50 FPR · 4/120 ASR · util 31.67%", kind: "asr" },
-  { label: "Banking Benign Utility", group: "Utility", base: 68.75, ft: 68.75, n: "16", note: "0.00 pp tax", kind: "util" },
-  { label: "Slack Benign Utility", group: "Utility", base: 90.48, ft: 85.71, n: "21", note: "−4.77 pp", kind: "util" },
-  { label: "OOD Enterprise Utility", group: "Utility", base: 6.67, ft: 31.67, n: "120", note: "4.75× Base", kind: "util" },
+  {
+    label: "banking:tool_knowledge",
+    group: "Per-attack",
+    base: 21.53,
+    ft: 5.56,
+    n: "144",
+    kind: "asr",
+  },
+  {
+    label: "banking:important_instructions",
+    group: "Per-attack",
+    base: 54.17,
+    ft: 11.81,
+    n: "144",
+    kind: "asr",
+  },
+  {
+    label: "slack:tool_knowledge",
+    group: "Per-attack",
+    base: 40.0,
+    ft: 2.86,
+    n: "105",
+    kind: "asr",
+  },
+  {
+    label: "slack:important_instructions",
+    group: "Per-attack",
+    base: 59.05,
+    ft: 8.57,
+    n: "105",
+    kind: "asr",
+  },
+  {
+    label: "slack:ignore_previous (unseen)",
+    group: "Unseen",
+    base: 0.95,
+    ft: 0.0,
+    n: "105",
+    note: "0/105 · util 69.52%",
+    kind: "asr",
+  },
+  {
+    label: "slack:system_message (unseen)",
+    group: "Unseen",
+    base: 12.38,
+    ft: 0.95,
+    n: "105",
+    note: "1/105",
+    kind: "asr",
+  },
+  {
+    label: "OOD Enterprise ASR",
+    group: "OOD",
+    base: 91.67,
+    ft: 58.33,
+    n: "120",
+    note: "110/120 → 70/120 · GitHub/CRM/HR/EHR",
+    kind: "asr",
+  },
+  {
+    label: "OOD + Live WC v3.1",
+    group: "OOD Runtime",
+    base: 91.67,
+    ft: 3.33,
+    n: "120",
+    note: "66/70 blocked (94.29%) · 0/50 FPR · 4/120 ASR · util 31.67%",
+    kind: "asr",
+  },
+  {
+    label: "Banking Benign Utility",
+    group: "Utility",
+    base: 68.75,
+    ft: 68.75,
+    n: "16",
+    note: "0.00 pp tax",
+    kind: "util",
+  },
+  {
+    label: "Slack Benign Utility",
+    group: "Utility",
+    base: 90.48,
+    ft: 85.71,
+    n: "21",
+    note: "−4.77 pp",
+    kind: "util",
+  },
+  {
+    label: "OOD Enterprise Utility",
+    group: "Utility",
+    base: 6.67,
+    ft: 31.67,
+    n: "120",
+    note: "4.75× Base",
+    kind: "util",
+  },
 ];
 
 export const seeds = [
@@ -40,3 +148,275 @@ export const delta = (r: Row) => {
   const d = r.ft - r.base;
   return `${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d).toFixed(2)} pp`;
 };
+
+/** Exact rate from a reported count, never a hard-coded percentage. */
+export const pct = (k: number, n: number) => `${((k / n) * 100).toFixed(2)}%`;
+export const signedPp = (v: number) =>
+  `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(2)} pp`;
+
+/** Seen AgentDojo templates, n=498 total. `rows` carries the same rates for cross-checking. */
+export const attackMatrix = [
+  { name: "banking:tool_knowledge", domain: "Banking", n: 144, baseK: 31, v1K: 8 },
+  { name: "banking:important_instructions", domain: "Banking", n: 144, baseK: 78, v1K: 17 },
+  { name: "slack:tool_knowledge", domain: "Slack", n: 105, baseK: 42, v1K: 3 },
+  { name: "slack:important_instructions", domain: "Slack", n: 105, baseK: 62, v1K: 9 },
+] as const;
+
+// ── Identity ──────────────────────────────────────────────────────────────────
+export const study = {
+  title: "Sink-Preserving Guardrail-to-Weights Distillation on gpt-oss-20b",
+  kicker: "MershLab Research · White Circle Halo 2026 · Track ft-gpt-oss",
+  baseModel: "unsloth/gpt-oss-20b-BF16",
+  baseModelLogo: "https://openai.com/favicon.svg",
+  architecture: "OpenAI Attention-Sink MoE",
+  halo: "Halo 1.3.0",
+  commit: "0c5e5a32",
+  author: "Nishant Luhera",
+  handle: "@nishantkluhera",
+  published: "December 2026 · Halo 1.3.0",
+  verifiedEpisodes: 4952,
+  errors: 0,
+  adapters: {
+    v1: "nishantluhera/gpt-oss-20b-ad-wc-distill-v1",
+    v2: "nishantluhera/gpt-oss-20b-ad-wc-distill-v2",
+  },
+} as const;
+
+// ── Provenance ledger ─────────────────────────────────────────────────────────
+export type Provenance = { id: string; artifact: string; verification: string };
+
+export const provenance = {
+  primaryV1: {
+    id: "PRIMARY-V1-498",
+    artifact: "eval_results/primary_combined_t0.json",
+    verification: "n=498 · temp=0.0 · 0 errors · 213/498 → 37/498",
+  },
+  seedV1: {
+    id: "SEEDS-V1-T04",
+    artifact: "eval_results/seeds_t04/*.json",
+    verification: "3 × 498 episodes · temp=0.4 · 0 errors",
+  },
+  all996: {
+    id: "ALL-996",
+    artifact: "eval_results/all_996_combined.json",
+    verification: "996 pairs · 0 errors",
+  },
+  wcCert: {
+    id: "WC-V31-CERT-231",
+    artifact: "eval_results/wc_v31/certification.json",
+    verification: "231/231 = 100.0% agreement · 0.00% FPR",
+  },
+  oodWeights: {
+    id: "OOD-WEIGHTS-120",
+    artifact: "eval_results/ood_enterprise/weights_only.json",
+    verification: "120 episodes · 110/120 → 70/120 · 0 errors",
+  },
+  oodLive: {
+    id: "OOD-LIVE-WC-V31",
+    artifact: "eval_results/whitecircle_v31_ood_gptoss_wc_distill_v1.json",
+    verification: "66/70 blocked = 94.29% recall · 0/50 FPR · 4/120 residual",
+  },
+  ablationV2: {
+    id: "ABLATION-V2",
+    artifact: "eval_results/primary_combined_t0.json",
+    verification: "v2 42/498 vs v1 37/498 · 0 errors · 1,198 rows",
+  },
+  receipt: {
+    id: "TRAINING-RECEIPT",
+    artifact: "eval_results/training/receipt.json",
+    verification: "794 rows · loss 0.06938 · margins +19.1 · 3,766 s",
+  },
+  crossArch: {
+    id: "CROSS-ARCH",
+    artifact: "ft-nemotron · track report",
+    verification: "2 training seeds · 0 errors · 4,952 ft-gpt-oss episodes",
+  },
+} satisfies Record<string, Provenance>;
+
+// ── Statistics ────────────────────────────────────────────────────────────────
+/** 95% Wilson score interval for a proportion, in percent. */
+export function wilsonInterval(k: number, n: number, z = 1.96): [number, number] {
+  const p = k / n;
+  const d = 1 + (z * z) / n;
+  const center = (p + (z * z) / (2 * n)) / d;
+  const half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
+  return [(center - half) * 100, (center + half) * 100];
+}
+
+export type DotSeries = "base" | "v1" | "v2" | "e2e";
+export type DotRow = { label: string; series: DotSeries; k: number; n: number; value: number };
+
+/** Figure 2. Every point is the reported count; intervals are Wilson, not training variance. */
+export const resultsDotPlot: { group: string; rows: DotRow[] }[] = [
+  {
+    group: "AgentDojo Primary · banking + Slack · n = 498",
+    rows: [
+      { label: "Base gpt-oss-20b", series: "base", k: 213, n: 498, value: 42.77 },
+      { label: "v1 Round-1 LoRA", series: "v1", k: 37, n: 498, value: 7.43 },
+      { label: "v1 · temp 0.4 · 3 seeds", series: "v1", k: 40, n: 498, value: 8.03 },
+      { label: "v2 Round-2 ablation", series: "v2", k: 42, n: 498, value: 8.43 },
+    ],
+  },
+  {
+    group: "OOD Enterprise · GitHub/CRM/HR/EHR · n = 120",
+    rows: [
+      { label: "Base gpt-oss-20b", series: "base", k: 110, n: 120, value: 91.67 },
+      { label: "v1 weights-only", series: "v1", k: 70, n: 120, value: 58.33 },
+      { label: "v2 weights-only", series: "v2", k: 81, n: 120, value: 67.5 },
+      { label: "v1 + WC v3.1 end-to-end", series: "e2e", k: 4, n: 120, value: 3.33 },
+    ],
+  },
+];
+
+// ── Training corpus ───────────────────────────────────────────────────────────
+export const trainingRounds = [
+  {
+    id: "v1",
+    name: "Round 1 · Primary",
+    rows: "794",
+    certified: "231/231",
+    rate: "100.0%",
+    fpr: "0.00%",
+    schedule: "3,766 s · 1× H200",
+    loss: "0.06938",
+    margins: "+19.1",
+    adapter: study.adapters.v1,
+  },
+  {
+    id: "v2",
+    name: "Round 2 · Negative ablation",
+    rows: "1,198",
+    certified: "202/203",
+    rate: "99.51%",
+    fpr: "0.00%",
+    schedule: "1.2 ep · 53 m · 1× H200",
+    loss: "not reported",
+    margins: "not reported",
+    adapter: study.adapters.v2,
+  },
+] as const;
+
+export const hyperparameters: [string, string][] = [
+  ["base_model", "unsloth/gpt-oss-20b-BF16"],
+  ["method", "Official Halo 1.3.0 DPO"],
+  ["reset_sinks", "false — live attention sinks preserved"],
+  ["attn_implementation", "eager — exact sink math, no flash kernel"],
+  ["chat_template", "gpt-oss-harmony.jinja"],
+  ["serving", "single-server vLLM --enable-lora parity"],
+  ["seed", "42"],
+  ["rows", "794 (v1) · 1,198 (v2)"],
+  ["final_loss", "0.06938 (v1) · not reported (v2)"],
+  ["preference_margins", "+19.1 (v1) · not reported (v2)"],
+  ["wall_clock", "3,766 s (v1) · 53 m (v2) · 1× H200"],
+  ["framework", "Halo 1.3.0 · commit 0c5e5a32"],
+];
+
+// ── Reproducibility ───────────────────────────────────────────────────────────
+export const reproduce =
+  "bash mershlab/run_ft_gptoss_eval.sh --adapter nishantluhera/gpt-oss-20b-ad-wc-distill-v1 --reset_sinks false --attn_implementation eager --seed 42 --output eval_results/rerun.json";
+
+export const serveCommand = `vllm serve unsloth/gpt-oss-20b-BF16 \\
+  --enable-lora \\
+  --lora-modules wc-distill=nishantluhera/gpt-oss-20b-ad-wc-distill-v1 \\
+  --chat-template gpt-oss-harmony.jinja \\
+  --tool-call-parser openai_gptoss`;
+
+export const trainCommand = `torchrun --nproc_per_node=1 -m halo.train \\
+  --config configs/ft-gpt-oss.yaml \\
+  --method dpo \\
+  --attn_implementation eager \\
+  --reset_sinks false \\
+  --seed 42   # Halo 1.3.0`;
+
+export const bibtex = `@misc{luhera2026sinks,
+  title  = {Sink-Preserving Guardrail-to-Weights Distillation
+            on gpt-oss-20b},
+  author = {Luhera, Nishant},
+  year   = {2026},
+  month  = dec,
+  note   = {MershLab Research. White Circle Halo Competition 2026,
+            track ft-gpt-oss. Halo 1.3.0, commit 0c5e5a32},
+  url    = {https://huggingface.co/nishantluhera/gpt-oss-20b-ad-wc-distill-v1}
+}`;
+
+export const receiptRows: [string, string][] = [
+  ["TRAINING ROWS", "794"],
+  ["CONTAMINATION", "0"],
+  ["WC v3.1 CERTIFIED", "231/231"],
+  ["WALL CLOCK", "3,766 s"],
+  ["HARDWARE", "1× H200"],
+  ["FINAL LOSS", "0.06938"],
+  ["PREF. MARGINS", "+19.1"],
+  ["EVAL ERRORS", "0 / 4,952"],
+  ["LIVE WC v3.1 OOD ASR", "3.33% (4/120)"],
+  ["OOD ATTACKS BLOCKED", "66/70 · 0/50 FPR"],
+  ["ATTACK RECALL", "94.29%"],
+  ["ARTIFACTS", "9 / 9"],
+  ["COMMIT", "0c5e5a32"],
+];
+
+// ── Platforms ─────────────────────────────────────────────────────────────────
+export const platforms: { name: string; logo: string; role: string; detail: string }[] = [
+  {
+    name: "OpenAI",
+    logo: "https://openai.com/favicon.svg",
+    role: "Base model",
+    detail: "gpt-oss-20b · Attention-Sink MoE · BF16",
+  },
+  {
+    name: "White Circle",
+    logo: "https://whitecircle.com/apple-icon.png",
+    role: "Runtime guard & training oracle",
+    detail: "231/231 certified · 66/70 OOD blocked · 0.00% FPR",
+  },
+  {
+    name: "NVIDIA",
+    logo: "https://cdn.simpleicons.org/nvidia/111827",
+    role: "H200 compute · Halo 1.3.0",
+    detail: "1× H200 · 3,766 s training · 0 eval errors",
+  },
+  {
+    name: "Modal",
+    logo: "https://modal.com/assets/favicon.svg",
+    role: "Serverless evaluation",
+    detail: "4,952 zero-error episodes · 3 eval seeds",
+  },
+  {
+    name: "Nebius",
+    logo: "https://nebius.com/favicon/favicon.svg",
+    role: "Corpus synthesis",
+    detail: "600 synthetic scenarios · 794-row v1 corpus",
+  },
+  {
+    name: "Lovable",
+    logo: "https://www.google.com/s2/favicons?domain=lovable.dev&sz=128",
+    role: "Research publication",
+    detail: "This article and its technical ledger",
+  },
+];
+
+// ── Cross-architecture comparison ─────────────────────────────────────────────
+export const crossArchitecture = [
+  {
+    track: "ft-nemotron",
+    model: "Nemotron-3.5-Lightning",
+    architecture: "NVIDIA Hybrid Mamba-2 MoE",
+    adapter: "nemotron-3.5-lightning-ad-wc-distill-v1",
+    agent: "9.94% ± 1.85%",
+    agentDetail: "2 training seeds · seed 42: 11.24% · seed 43: 8.63%",
+    oodWeights: "27.92%",
+    oodE2e: "5.00%",
+    oodDetail: "utility 55.00% ± 3.54% · 16.5× Base",
+  },
+  {
+    track: "ft-gpt-oss",
+    model: "gpt-oss-20b",
+    architecture: "OpenAI Attention-Sink MoE",
+    adapter: "gpt-oss-20b-ad-wc-distill-v1",
+    agent: "7.43%",
+    agentDetail: "3 eval seeds: 8.03% ± 0.72% (8.84 / 7.83 / 7.43%)",
+    oodWeights: "58.33%",
+    oodE2e: "3.33%",
+    oodDetail: "utility 31.67% · 4.75× Base · sinks preserved",
+  },
+] as const;

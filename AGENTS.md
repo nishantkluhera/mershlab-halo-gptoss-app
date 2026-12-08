@@ -29,9 +29,9 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-## Project rules
-- Publication data (rows, seeds) lives in src/components/halo/data.ts and is shared by `/` and `/details` so numbers never diverge.
-- Palette colors are semantic tokens in src/styles.css (paper, obsidian, ink, terracotta, emerald, crimson, cobalt); never hard-code hex in components.
-
-- Use semantic editorial tokens and the shared `figure-plate` utility for publication figures and ledger tables, keeping plate styling consistent across both public pages.
-- Keep reading progress in the sticky publication header as a native progress element, avoiding viewport-overlay controls and inline visual styles.
+## Publication architecture
+- Render `/` as a single scholarly article (`src/components/article/`): 720px serif prose column, 240px margin sidenotes, 960px figures and booktabs tables; `/details` stays the companion technical ledger (`src/components/publication/`). Why: this track uses the Distill / Transformer Circuits form, not a dashboard.
+- Publication data (rows, seeds, dot-plot counts, provenance records) lives in src/components/halo/data.ts and is shared by `/` and `/details` so numbers never diverge. Derive rates from reported counts with `pct()`; never hard-code a percentage that a count can produce.
+- Draw article figures as hand-built SVG with computed geometry: arrow markers terminate exactly at box edges, and intervals are Wilson scores computed from the reported counts. Why: exact alignment and honest intervals without a chart library.
+- Style with the `ar-*` token set in src/styles.css (paper #FFFFFF, ink #141414, plus rule, link, fail, ok and series colors); never hard-code hex in components.
+- Keep `/` free of card grids, KPI strips, rounded hero shadows and pill buttons: the visual grammar is a paper, so chrome stays at a 48px top bar and hairline rules.
