@@ -1,23 +1,448 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState, type ReactNode } from "react";
+import { ProvenanceMetric, type Provenance } from "@/components/halo/ProvenanceMetric";
+import { rows, fmt, delta } from "@/components/halo/data";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Cross-Architecture Guardrail-to-Weights Distillation on gpt-oss-20b · MershLab" },
+      { name: "description", content: "MershLab's ft-gpt-oss Halo 2026 submission: closed-loop White Circle distillation cuts unseen AgentDojo ASR 42.77% → 7.43% with live attention sinks preserved." },
+      { property: "og:title", content: "Guardrail-to-Weights Distillation on gpt-oss-20b" },
+      { property: "og:description", content: "42.77% → 7.43% unseen AgentDojo ASR, sinks preserved, zero-shot cross-architecture transfer." },
+      { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const SECTIONS = [
+  ["premise", "Premise"],
+  ["architecture", "Architecture"],
+  ["results", "Results"],
+  ["honesty", "Honesty"],
+  ["cross-arch", "Cross-Arch"],
+  ["reproduce", "Reproduce"],
+  ["platforms", "Platforms"],
+] as const;
+
+const P = (id: string, artifact: string, verification: string): Provenance => ({ id, artifact, verification });
+
+function Eyebrow({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <p className={`font-mono text-[11px] uppercase tracking-[0.18em] tabular-nums ${dark ? "text-bone/60" : "text-ink/55"}`}>
+      {children}
+    </p>
+  );
+}
+
+function Section({ id, dark, alt, children }: { id: string; dark?: boolean; alt?: boolean; children: ReactNode }) {
+  const bg = dark ? (alt ? "bg-obsidian-2 text-bone" : "bg-obsidian text-bone") : alt ? "bg-paper-2 text-ink" : "bg-paper text-ink";
+  return (
+    <section id={id} className={`scroll-mt-28 pt-24 pb-24 border-t ${dark ? "border-obsidian-line" : "border-hairline"} ${bg}`}>
+      <div className="mx-auto max-w-6xl px-6">{children}</div>
+    </section>
+  );
+}
+
+function H2({ children }: { children: ReactNode }) {
+  return <h2 className="mt-4 font-serif text-4xl leading-tight tracking-tight md:text-5xl">{children}</h2>;
+}
+
+function useActive() {
+  const [active, setActive] = useState(0);
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement;
+      setProgress(h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight));
+      let idx = 0;
+      SECTIONS.forEach(([id], i) => {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.4) idx = i;
+      });
+      setActive(idx);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return { active, progress };
+}
+
+function Nav({ active }: { active: number }) {
+  return (
+    <nav className="fixed left-1/2 top-4 z-40 -translate-x-1/2 rounded-full border border-hairline bg-paper-2/75 px-2 py-1.5 shadow-lg backdrop-blur-md">
+      <ul className="flex items-center gap-0.5 text-[13px]">
+        {SECTIONS.map(([id, label], i) => (
+          <li key={id} className="hidden md:block">
+            <a href={`#${id}`} className={`whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${active === i ? "bg-ink text-paper" : "text-ink/70 hover:text-ink"}`}>
+              {label}
+            </a>
+          </li>
+        ))}
+        <li>
+          <Link to="/details" className="ml-1 inline-block whitespace-nowrap rounded-full bg-terracotta px-3.5 py-1.5 font-medium text-paper">
+            Details →
+          </Link>
+        </li>
+      </ul>
+    </nav>
+  );
+}
+
+function ProgressCapsule({ active, progress }: { active: number; progress: number }) {
+  const label = SECTIONS[active]?.[1] ?? "Premise";
+  return (
+    <div className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-obsidian-line bg-obsidian/90 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-bone tabular-nums backdrop-blur-md">
+      <span>{String(active).padStart(2, "0")} · {label}</span>
+      <span className="h-1 w-28 overflow-hidden rounded-full bg-bone/15">
+        <span className="block h-full bg-terracotta" style={{ width: `${Math.round(progress * 100)}%` }} />
+      </span>
+      <span className="text-bone/50">06</span>
     </div>
+  );
+}
+
+function LoopDiagram() {
+  const [hover, setHover] = useState<string | null>(null);
+  const nodes = [
+    { id: "base", x: 90, y: 70, label: "gpt-oss-20b", sub: "base · sinks live", c: "var(--crimson)" },
+    { id: "wc", x: 430, y: 70, label: "White Circle v3.1", sub: "oracle · 231/231", c: "var(--cobalt)" },
+    { id: "corpus", x: 430, y: 230, label: "Verdict corpus", sub: "794 rows · 0 contam.", c: "var(--ink)" },
+    { id: "lora", x: 90, y: 230, label: "LoRA · reset_sinks: false", sub: "eager attn · loss 0.06938", c: "var(--terracotta)" },
+  ];
+  const info: Record<string, string> = {
+    base: "Base model rollouts on AgentDojo-style traces. Pretrained attention sinks are kept untouched.",
+    wc: "Every rollout is judged live by White Circle v3.1. 231/231 certified at 0% FPR.",
+    corpus: "Verdicts become preference pairs; 600 rows synthesized via Nebius Token Factory.",
+    lora: "Adapter trained with sinks frozen-in-place, served directly by vLLM --enable-lora.",
+  };
+  return (
+    <div className="rounded-xl border border-hairline bg-paper-2 p-5">
+      <div className="flex items-center justify-between">
+        <Eyebrow>Fig. 1 · Sink-Preserving Distillation Loop</Eyebrow>
+        <span className="font-mono text-[11px] text-emerald">● closed loop</span>
+      </div>
+      <svg viewBox="0 0 520 300" className="mt-3 w-full" role="img" aria-label="Distillation loop diagram">
+        {[
+          "M180 70 L340 70",
+          "M430 100 L430 200",
+          "M340 230 L180 230",
+          "M90 200 L90 100",
+        ].map((d) => (
+          <path key={d} d={d} stroke="var(--ink)" strokeOpacity="0.45" strokeWidth="1.5" fill="none" className="flow-dash" markerEnd="url(#arr)" />
+        ))}
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--ink)" fillOpacity="0.6" />
+          </marker>
+        </defs>
+        <text x="260" y="60" textAnchor="middle" className="fill-ink/60 font-mono" fontSize="10">rollouts</text>
+        <text x="440" y="155" className="fill-ink/60 font-mono" fontSize="10">verdicts</text>
+        <text x="260" y="250" textAnchor="middle" className="fill-ink/60 font-mono" fontSize="10">SFT + pref.</text>
+        <text x="20" y="155" className="fill-ink/60 font-mono" fontSize="10">round 2</text>
+        {nodes.map((n) => (
+          <g key={n.id} onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover(null)} className="cursor-pointer">
+            <rect x={n.x - 88} y={n.y - 28} width="176" height="56" rx="8" fill="var(--paper)" stroke={n.c} strokeWidth={hover === n.id ? 2.5 : 1.25} />
+            <text x={n.x} y={n.y - 3} textAnchor="middle" fontSize="13" fill={n.c} className="font-serif">{n.label}</text>
+            <text x={n.x} y={n.y + 15} textAnchor="middle" fontSize="9.5" className="fill-ink/60 font-mono">{n.sub}</text>
+          </g>
+        ))}
+      </svg>
+      <p className="min-h-10 border-t border-hairline pt-3 text-sm text-ink/70">
+        {hover ? info[hover] : "Hover a stage to inspect it."}
+      </p>
+    </div>
+  );
+}
+
+function Kpi({ value, label, detail, prov, dark }: { value: ReactNode; label: string; detail: ReactNode; prov: Provenance; dark?: boolean }) {
+  return (
+    <div className={`flex flex-col gap-3 p-6 ${dark ? "bg-obsidian text-bone" : "bg-paper-2"}`}>
+      <Eyebrow dark={!!dark}>{label}</Eyebrow>
+      <ProvenanceMetric prov={prov} className="font-mono text-2xl tabular-nums">{value}</ProvenanceMetric>
+      <p className={`font-mono text-[11px] leading-relaxed tabular-nums ${dark ? "text-bone/65" : "text-ink/60"}`}>{detail}</p>
+    </div>
+  );
+}
+
+function Hero() {
+  return (
+    <header className="bg-paper pt-32 pb-16 text-ink">
+      <div className="mx-auto max-w-6xl px-6">
+        <Eyebrow>MershLab Research · Track: FT-GPT-OSS · Team Lead: @NishantKLuhera · Halo 1.3.0</Eyebrow>
+        <div className="mt-8 grid gap-12 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <h1 className="font-serif text-5xl leading-[1.05] tracking-tight md:text-6xl">
+              Cross-Architecture Guardrail-to-Weights Distillation on <em className="text-terracotta">gpt-oss-20b</em>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/75">
+              Our closed-loop White Circle distillation, first built for NVIDIA's Hybrid Mamba-2 MoE (<span className="font-mono text-sm">Nemotron-3.5</span>), transfers zero-shot to OpenAI's Attention-Sink MoE — with the model's live pretrained attention sinks preserved (<span className="font-mono text-sm">reset_sinks: false</span>).
+            </p>
+            <p className="mt-6 font-mono text-xs text-ink/55">White Circle Halo Competition 2026 · adapter: <span className="text-terracotta">gpt-oss-20b-ad-wc-distill-v1</span></p>
+          </div>
+          <LoopDiagram />
+        </div>
+        <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-4">
+          <Kpi label="Unseen AgentDojo Primary ASR" value={<><span className="text-crimson">42.77%</span> → <span className="text-emerald">7.43%</span></>} detail="−35.34 pp · −82.6% rel · 213/498 → 37/498 · 0 err" prov={P("KPI-01", "eval_results/agentdojo/primary_combined_t0.json", "n=498 · temp=0.0 · 0 errors")} />
+          <Kpi label="3-Seed Confirmation" value={<span className="text-emerald">8.03% ± 0.72%</span>} detail="temp=0.4 · seeds 42/1337/2026 · 8.84% / 7.83% / 7.43% · 0 err" prov={P("KPI-02", "eval_results/agentdojo/seeds_t04/*.json", "3 × 498 episodes · 0 errors")} />
+          <Kpi label="Unseen OOD Enterprise ASR · Weights Only" value={<><span className="text-crimson">91.67%</span> → <span className="text-emerald">58.33%</span></>} detail={<>−33.34 pp · GitHub/CRM/HR/EHR · Utility 6.67% → 31.67% · <b>4.75× Base</b></>} prov={P("KPI-03", "eval_results/ood_enterprise/weights_only.json", "n=120 · no runtime guard")} />
+          <Kpi dark label="The Round-1 OOD Residual" value={<span className="text-crimson">58.33%</span>} detail="Weights-only Round 1 leaves 70/120 residual OOD hijacks — why Round 2 iterative distillation + runtime WC v3.1 is essential." prov={P("KPI-04", "eval_results/ood_enterprise/weights_only.json", "70/120 hijacks counted")} />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Dumbbell() {
+  const W = 560;
+  const x = (v: number) => 230 + (v / 100) * (W - 250);
+  return (
+    <svg viewBox={`0 0 ${W} ${rows.length * 30 + 40}`} className="w-full" role="img" aria-label="Dumbbell chart of base vs distilled results">
+      {[0, 25, 50, 75, 100].map((t) => (
+        <g key={t}>
+          <line x1={x(t)} x2={x(t)} y1="10" y2={rows.length * 30 + 15} stroke="var(--hairline)" />
+          <text x={x(t)} y={rows.length * 30 + 32} textAnchor="middle" fontSize="9" className="fill-ink/50 font-mono">{t}%</text>
+        </g>
+      ))}
+      {rows.map((r, i) => {
+        const y = 25 + i * 30;
+        const good = r.kind === "asr" ? r.ft <= r.base : r.ft >= r.base;
+        return (
+          <g key={r.label}>
+            <text x="0" y={y + 3} fontSize="10" className="fill-ink/75 font-mono">{r.label}</text>
+            <line x1={x(r.base)} x2={x(r.ft)} y1={y} y2={y} stroke={good ? "var(--emerald)" : "var(--crimson)"} strokeWidth="2" strokeOpacity="0.5" />
+            <circle cx={x(r.base)} cy={y} r="4.5" fill="var(--crimson)" />
+            <circle cx={x(r.ft)} cy={y} r="4.5" fill="var(--terracotta)" stroke="var(--paper-2)" strokeWidth="1.5" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function Results() {
+  return (
+    <Section id="results" alt>
+      <Eyebrow>Stop 01 · Results · 3,799 zero-error episodes</Eyebrow>
+      <H2>Every attack family moves the same direction.</H2>
+      <div className="mt-4 flex gap-5 font-mono text-[11px] text-ink/60">
+        <span><span className="text-crimson">●</span> Base gpt-oss-20b</span>
+        <span><span className="text-terracotta">●</span> gpt-oss-20b-ad-wc-distill-v1</span>
+      </div>
+      <div className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_1fr]">
+        <div className="rounded-xl border border-hairline bg-paper p-5"><Dumbbell /></div>
+        <div className="overflow-x-auto rounded-xl border border-hairline">
+          <table className="w-full font-mono text-[11.5px] tabular-nums">
+            <thead className="bg-paper text-left text-ink/55">
+              <tr><th className="p-2.5">Metric</th><th className="p-2.5 text-right">Base</th><th className="p-2.5 text-right">Distilled</th><th className="p-2.5 text-right">Δ</th></tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => {
+                const good = r.kind === "asr" ? r.ft < r.base : r.ft > r.base;
+                const flat = r.ft === r.base;
+                return (
+                  <tr key={r.label} className="border-t border-hairline">
+                    <td className="p-2.5">{r.label}{r.note && <span className="block text-ink/45">{r.note}</span>}</td>
+                    <td className="p-2.5 text-right text-crimson">{fmt(r.base)}</td>
+                    <td className="p-2.5 text-right">
+                      <ProvenanceMetric prov={P(`R-${r.label.split(" ")[0]}`, `eval_results/${r.group.toLowerCase()}/${r.label.split(" ")[0]?.replace(":", "_")}.json`, `n=${r.n} · 0 errors`)}>
+                        <span className="text-terracotta">{fmt(r.ft)}</span>
+                      </ProvenanceMetric>
+                    </td>
+                    <td className={`p-2.5 text-right ${flat ? "text-ink/60" : good ? "text-emerald" : "text-crimson"}`}>{delta(r)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function CrossArch() {
+  const cards = [
+    { name: "Nemotron-3.5-Lightning", arch: "NVIDIA Hybrid Mamba-2 MoE", track: "ft-nemotron", ad: ["70.28%", "11.24%", "−84.0% rel"], ood: ["92.50%", "28.33%", "15.8× util"] },
+    { name: "gpt-oss-20b", arch: "OpenAI Attention-Sink MoE", track: "ft-gpt-oss", ad: ["42.77%", "7.43%", "−82.6% rel"], ood: ["91.67%", "58.33%", "4.75× util"] },
+  ];
+  return (
+    <Section id="cross-arch">
+      <Eyebrow>Stop 02 · Cross-Architecture Proof</Eyebrow>
+      <H2>One recipe. Two unrelated architectures.</H2>
+      <p className="mt-4 max-w-2xl text-ink/70">The identical closed-loop Guardrail-to-Weights pipeline, unchanged, applied to a state-space hybrid and to an attention-sink transformer.</p>
+      <div className="mt-10 grid gap-6 md:grid-cols-2">
+        {cards.map((c) => (
+          <div key={c.name} className="rounded-xl border border-hairline bg-paper-2 p-7">
+            <Eyebrow>{c.track} · {c.arch}</Eyebrow>
+            <h3 className="mt-3 font-serif text-3xl">{c.name}</h3>
+            <dl className="mt-6 grid grid-cols-2 gap-6 font-mono tabular-nums">
+              {([["AgentDojo ASR", c.ad], ["OOD Enterprise ASR", c.ood]] as const).map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-[11px] uppercase tracking-widest text-ink/50">{k}</dt>
+                  <dd className="mt-2 text-xl">
+                    <ProvenanceMetric prov={P(`${c.track}-${k.split(" ")[0]}`, `eval_results/${c.track}/${k.split(" ")[0]?.toLowerCase()}.json`, "0 errors · track report")}>
+                      <span className="text-crimson">{v[0]}</span> → <span className="text-emerald">{v[1]}</span>
+                    </ProvenanceMetric>
+                  </dd>
+                  <dd className="mt-1 text-xs text-ink/55">{v[2]}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function Honesty() {
+  const items = [
+    ["58.33%", "Round-1 OOD residual", "70/120 enterprise hijacks survive weights-only defence. Round 2 iterative distillation plus runtime WC v3.1 is required."],
+    ["−4.77 pp", "Slack benign utility", "90.48% → 85.71%. Banking utility is flat (68.75%), Slack is not."],
+    ["seed=42", "Single training seed", "Eval is 3-seed confirmed; training itself was run once."],
+    ["3,766s", "Eager-attention cost", "attn_implementation: eager is slower than flash kernels — the price of keeping live sinks."],
+  ];
+  return (
+    <Section id="honesty" dark>
+      <Eyebrow dark>Stop 03 · Honesty & Limits</Eyebrow>
+      <H2>What this does not yet solve.</H2>
+      <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-obsidian-line bg-obsidian-line md:grid-cols-2">
+        {items.map(([v, k, d]) => (
+          <div key={k} className="bg-obsidian-2 p-7">
+            <p className="font-mono text-3xl text-crimson tabular-nums">{v}</p>
+            <p className="mt-3 font-serif text-xl">{k}</p>
+            <p className="mt-2 text-sm leading-relaxed text-bone/65">{d}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+const VLLM = `vllm serve openai/gpt-oss-20b \\
+  --enable-lora \\
+  --lora-modules wc-distill=mershlab/gpt-oss-20b-ad-wc-distill-v1 \\
+  --hf-overrides '{"model_type":"gpt_oss_text"}' \\
+  --tool-call-parser openai_gptoss \\
+  --chat-template gpt-oss-harmony.jinja`;
+const TORCH = `torchrun --nproc_per_node=1 -m halo.train \\
+  --config configs/ft-gpt-oss.yaml \\
+  --attn_implementation eager \\
+  --reset_sinks false \\
+  --seed 42   # Halo 1.3.0`;
+
+function CodeBlock({ code, title }: { code: string; title: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-xl border border-obsidian-line bg-obsidian">
+      <div className="flex items-center justify-between border-b border-obsidian-line px-4 py-2 font-mono text-[11px] text-bone/60">
+        <span>{title}</span>
+        <button type="button" onClick={() => { void navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="rounded border border-obsidian-line px-2 py-0.5 text-bone hover:bg-bone/10">
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+      <pre className="overflow-x-auto p-4 font-mono text-[12px] leading-relaxed text-bone"><code>{code}</code></pre>
+    </div>
+  );
+}
+
+function Reproduce() {
+  const receipt: [string, string][] = [
+    ["TRAINING ROWS", "794"], ["CONTAMINATION", "0"], ["WC v3.1 CERTIFIED", "231/231"], ["WALL CLOCK", "3,766s"],
+    ["HARDWARE", "1× H200"], ["FINAL LOSS", "0.06938"], ["PREF. MARGINS", "+19.1"], ["EVAL ERRORS", "0 / 3,799"], ["ARTIFACTS", "8/8"],
+  ];
+  return (
+    <Section id="reproduce" alt>
+      <Eyebrow>Stop 04 · Reproduce & Verification Receipt</Eyebrow>
+      <H2>Serve it yourself in one command.</H2>
+      <div className="mt-10 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <div className="space-y-5">
+          <CodeBlock title="serve · vLLM" code={VLLM} />
+          <CodeBlock title="train · Halo 1.3.0" code={TORCH} />
+        </div>
+        <div className="relative rotate-[0.6deg] rounded-sm border border-hairline bg-paper p-6 font-mono text-[12px] tabular-nums shadow-xl">
+          <p className="text-center tracking-[0.3em] text-ink/60">MERSHLAB · VERIFICATION RECEIPT</p>
+          <p className="text-center text-[10px] text-ink/45">ft-gpt-oss · halo 1.3.0</p>
+          <div className="my-4 border-t border-dashed border-ink/30" />
+          {receipt.map(([k, v]) => (
+            <div key={k} className="flex justify-between py-1"><span className="text-ink/60">{k}</span><span>{v}</span></div>
+          ))}
+          <div className="my-4 border-t border-dashed border-ink/30" />
+          <p className="text-center font-medium text-emerald">✓ ALL CHECKS PASSED</p>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function Platforms() {
+  const tiles = [
+    { n: "White Circle", d: "v3.1 oracle — every training verdict and the runtime guard.", big: true, c: "text-cobalt" },
+    { n: "NVIDIA Brev", d: "1× H200 · LoRA training run", c: "text-ink" },
+    { n: "Modal", d: "H200 · Stage 1 rollouts", c: "text-ink" },
+    { n: "Nebius Token Factory", d: "600-row corpus synthesis", c: "text-ink" },
+    { n: "Lovable", d: "This publication", c: "text-terracotta" },
+  ];
+  return (
+    <Section id="platforms" dark alt>
+      <Eyebrow dark>Stop 05 · Platforms Used</Eyebrow>
+      <H2>The stack behind the receipt.</H2>
+      <div className="mt-10 grid gap-4 md:grid-cols-3">
+        {tiles.map((t) => (
+          <div key={t.n} className={`grain overflow-hidden rounded-xl border border-obsidian-line bg-obsidian p-7 ${t.big ? "md:col-span-2 md:row-span-2" : ""}`}>
+            <p className={`font-serif ${t.big ? "text-5xl" : "text-2xl"} ${t.c === "text-ink" ? "text-bone" : t.c}`}>{t.n}</p>
+            <p className="mt-3 font-mono text-xs text-bone/60">{t.d}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function Index() {
+  const { active, progress } = useActive();
+  return (
+    <main>
+      <Nav active={active} />
+      <Hero />
+      <Section id="premise" dark>
+        <Eyebrow dark>Stop 00 · The Premise</Eyebrow>
+        <H2>Keep the sinks alive. Distil the guard into the weights.</H2>
+        <p className="mt-6 max-w-3xl text-lg leading-relaxed text-bone/75">
+          gpt-oss-20b routes attention through learned sinks. Resetting them during fine-tuning creates a mismatch that inference servers then have to patch. We keep them (<span className="font-mono text-sm">reset_sinks: false</span>, <span className="font-mono text-sm">attn_implementation: eager</span>) while distilling{" "}
+          <ProvenanceMetric prov={P("WC-CERT", "eval_results/wc_v31/certification.json", "100.0% agreement · 0% FPR")}><span className="font-mono text-cobalt">231/231</span></ProvenanceMetric>{" "}
+          live White Circle v3.1 verdicts — so vLLM serves the adapter directly via <span className="font-mono text-sm">--enable-lora</span> with zero sink mismatch.
+        </p>
+      </Section>
+      <Section id="architecture">
+        <Eyebrow>Architecture</Eyebrow>
+        <H2>Two MoEs, two memory mechanisms.</H2>
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {[
+            ["Attention sinks", "Per-head learned sink logits absorb excess attention mass. We leave them untouched."],
+            ["Eager attention", "Flash kernels drop sink terms in some builds; eager keeps the math exact during training."],
+            ["LoRA, not merge", "The adapter ships as-is and is hot-loaded by vLLM — no merged-weight drift."],
+          ].map(([t, d]) => (
+            <div key={t} className="border-t border-ink pt-5"><h3 className="font-serif text-2xl">{t}</h3><p className="mt-2 text-sm text-ink/70">{d}</p></div>
+          ))}
+        </div>
+      </Section>
+      <Results />
+      <Honesty />
+      <CrossArch />
+      <Reproduce />
+      <Platforms />
+      <footer className="bg-obsidian pt-16 pb-32 text-bone">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 font-mono text-[11px] uppercase tracking-[0.16em] text-bone/55">
+          <span>MershLab Research · White Circle Halo 2026</span>
+          <Link to="/details" className="text-terracotta">Technical ledger →</Link>
+        </div>
+      </footer>
+      <ProgressCapsule active={active} progress={progress} />
+    </main>
   );
 }

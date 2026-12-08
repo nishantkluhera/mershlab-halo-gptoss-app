@@ -30,6 +30,21 @@
  */
 
 @theme inline {
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-hairline: var(--hairline);
+  --color-ink: var(--ink);
+  --color-obsidian: var(--obsidian);
+  --color-obsidian-2: var(--obsidian-2);
+  --color-obsidian-line: var(--obsidian-line);
+  --color-bone: var(--bone);
+  --color-terracotta: var(--terracotta);
+  --color-emerald: var(--emerald);
+  --color-crimson: var(--crimson);
+  --color-cobalt: var(--cobalt);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -73,9 +88,21 @@
 }
 
 :root {
+  --paper: oklch(0.984 0.005 84.6);
+  --paper-2: oklch(1 0 0);
+  --hairline: oklch(0.912 0.009 78.3);
+  --ink: oklch(0.21 0.006 285.9);
+  --obsidian: oklch(0.155 0.006 274.9);
+  --obsidian-2: oklch(0.185 0.009 268.5);
+  --obsidian-line: oklch(1 0 0 / 10%);
+  --bone: oklch(0.93 0.01 84);
+  --terracotta: oklch(0.553 0.174 38.4);
+  --emerald: oklch(0.527 0.137 150.1);
+  --crimson: oklch(0.505 0.19 27.5);
+  --cobalt: oklch(0.488 0.217 264.4);
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --background: oklch(0.984 0.005 84.6);
+  --foreground: oklch(0.21 0.006 285.9);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
@@ -154,3 +181,20 @@
     color: var(--color-foreground);
   }
 }
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+}
+
+@utility grain {
+  position: relative;
+  &::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.09; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+}
+
+@keyframes flow { to { stroke-dashoffset: -40; } }
+@utility flow-dash { stroke-dasharray: 6 6; animation: flow 1.6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .flow-dash { animation: none; } }

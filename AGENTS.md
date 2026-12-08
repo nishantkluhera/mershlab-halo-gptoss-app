@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Publication data (rows, seeds) lives in src/components/halo/data.ts and is shared by `/` and `/details` so numbers never diverge.
+- Palette colors are semantic tokens in src/styles.css (paper, obsidian, ink, terracotta, emerald, crimson, cobalt); never hard-code hex in components.
