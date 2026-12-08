@@ -185,7 +185,7 @@ export function Article() {
               <div>
                 <dt>Author</dt>
                 <dd>
-                  {study.author}
+                  {study.author} <span className="ar-muted">(Team lead: {study.handle})</span>
                   <div className="ar-muted" style={{ marginTop: 2, fontSize: 11.5 }}>
                     <a href="https://github.com/nishantkluhera" target="_blank" rel="noreferrer">GitHub</a> ·{" "}
                     <a href="https://huggingface.co/nishantluhera" target="_blank" rel="noreferrer">Hugging Face</a> ·{" "}
@@ -850,7 +850,7 @@ export function Article() {
           </Row>
         </Section>
 
-        <Section id="platforms" n={7} title="Platforms, Reproducibility & Citation">
+        <Section id="platforms" n={7} title="Platforms used, Reproducibility & Citation">
           <Row
             noteId="n8"
             note={
@@ -860,9 +860,10 @@ export function Article() {
               </>
             }
           >
+            <h3 className="ar-h3">Platforms used</h3>
             <p>
-              The submission spans six Halo platform tracks. Each row states what that platform did
-              here.
+              The submission spans six Halo platform tracks. Each row states what ran on that
+              platform, how much, and why.
               <Ref note="n8" n={8} /> Reproduction is a single command against the published
               adapter, with sink preservation and eager attention passed explicitly so the serving
               graph matches the training graph.
@@ -920,6 +921,13 @@ export function Article() {
               </>
             }
           >
+            <h3 className="ar-h3">Third-party materials</h3>
+            <p>
+              Built on <code>unsloth/gpt-oss-20b-BF16</code> (Apache-2.0, derived from OpenAI{" "}
+              <code>gpt-oss-20b</code>), White Circle Halo 1.3.0 (Halo License; Apache-2.0 for
+              standalone scripts), ETH Zurich AgentDojo v1.2 (<code>agentdojo==0.1.35</code>, MIT),
+              and vLLM 0.32.0 (Apache-2.0).
+            </p>
             <h3 className="ar-h3">Reproduce</h3>
             <div className="ar-code">
               <pre>
