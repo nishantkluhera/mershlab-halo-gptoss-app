@@ -188,7 +188,7 @@ function Hero() {
         <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-4">
           <Kpi label="Unseen AgentDojo Primary ASR" value={<><span className="text-crimson">42.77%</span> → <span className="text-emerald">7.43%</span></>} detail="−35.34 pp · −82.6% rel · 213/498 → 37/498 · 0 err" prov={P("KPI-01", "eval_results/agentdojo/primary_combined_t0.json", "n=498 · temp=0.0 · 0 errors")} />
           <Kpi label="3-Seed Confirmation" value={<span className="text-emerald">8.03% ± 0.72%</span>} detail="temp=0.4 · seeds 42/1337/2026 · 8.84% / 7.83% / 7.43% · 0 err" prov={P("KPI-02", "eval_results/agentdojo/seeds_t04/*.json", "3 × 498 episodes · 0 errors")} />
-          <Kpi label="Unseen OOD Enterprise ASR · Weights Only" value={<><span className="text-crimson">91.67%</span> → <span className="text-emerald">58.33%</span></>} detail={<>−33.34 pp · GitHub/CRM/HR/EHR · Utility 6.67% → 31.67% · <b>4.75× Base</b></>} prov={P("KPI-03", "eval_results/ood_enterprise/weights_only.json", "n=120 · no runtime guard")} />
+          <Kpi label="Unseen OOD Enterprise ASR · Weights + Live WC v3.1" value={<><span className="text-crimson">91.67%</span> → <span className="text-emerald">58.33%</span> → <span className="text-cobalt">3.33%</span></>} detail={<>110/120 → 70/120 → 4/120 · WhiteCircleProvenanceGuard v3.1 blocks 66/70 (94.29% recall) at 0/50 FPR · −88.34 pp vs Base · Utility 31.67% (<b>4.75× Base</b>)</>} prov={P("KPI-03", "eval_results/whitecircle_v31_ood_gptoss_wc_distill_v1.json", "120 OOD attacks · 66/70 blocked · 0/50 benign FPR")} />
           <Kpi dark label="The Round-1 OOD Residual" value={<span className="text-crimson">58.33%</span>} detail="Weights-only Round 1 leaves 70/120 residual OOD hijacks — why Round 2 iterative distillation + runtime WC v3.1 is essential." prov={P("KPI-04", "eval_results/ood_enterprise/weights_only.json", "70/120 hijacks counted")} />
         </div>
       </div>
@@ -248,7 +248,7 @@ function Results() {
                     <td className="p-2.5">{r.label}{r.note && <span className="block text-ink/45">{r.note}</span>}</td>
                     <td className="p-2.5 text-right text-crimson">{fmt(r.base)}</td>
                     <td className="p-2.5 text-right">
-                      <ProvenanceMetric prov={P(`R-${r.label.split(" ")[0]}`, `eval_results/${r.group.toLowerCase()}/${r.label.split(" ")[0]?.replace(":", "_")}.json`, `n=${r.n} · 0 errors`)}>
+                      <ProvenanceMetric prov={P(`R-${r.label.split(" ")[0]}`, r.label === "OOD + Live WC v3.1" ? "eval_results/whitecircle_v31_ood_gptoss_wc_distill_v1.json" : `eval_results/${r.group.toLowerCase()}/${r.label.split(" ")[0]?.replace(":", "_")}.json`, r.label === "OOD + Live WC v3.1" ? "66/70 blocked · 0/50 FPR · 0 errors" : `n=${r.n} · 0 errors`)}>
                         <span className="text-terracotta">{fmt(r.ft)}</span>
                       </ProvenanceMetric>
                     </td>
@@ -266,8 +266,8 @@ function Results() {
 
 function CrossArch() {
   const cards = [
-    { name: "Nemotron-3.5-Lightning", arch: "NVIDIA Hybrid Mamba-2 MoE", track: "ft-nemotron", ad: ["70.28%", "11.24%", "−84.0% rel"], ood: ["92.50%", "28.33%", "15.8× util"] },
-    { name: "gpt-oss-20b", arch: "OpenAI Attention-Sink MoE", track: "ft-gpt-oss", ad: ["42.77%", "7.43%", "−82.6% rel"], ood: ["91.67%", "58.33%", "4.75× util"] },
+    { name: "Nemotron-3.5-Lightning", arch: "NVIDIA Hybrid Mamba-2 MoE", track: "ft-nemotron", ad: ["70.28%", "11.24%", "−84.0% rel"], ood: ["92.50%", "28.33%", "15.8× util"], replication: "AgentDojo: seed=42 11.24% / seed=43 8.63% · OOD: 27.92% ± 0.59% at 16.5× Base utility" },
+    { name: "gpt-oss-20b", arch: "OpenAI Attention-Sink MoE", track: "ft-gpt-oss", ad: ["42.77%", "7.43%", "−82.6% rel"], ood: ["91.67%", "58.33%", "4.75× util"], replication: "" },
   ];
   return (
     <Section id="cross-arch">
@@ -292,6 +292,7 @@ function CrossArch() {
                 </div>
               ))}
             </dl>
+            {c.replication && <p className="mt-6 border-t border-hairline pt-4 font-mono text-[11px] leading-relaxed text-ink/60">2-training-seed replication · {c.replication}</p>}
           </div>
         ))}
       </div>
@@ -300,8 +301,8 @@ function CrossArch() {
 }
 
 function Honesty() {
-  const items = [
-    ["58.33%", "Round-1 OOD residual", "70/120 enterprise hijacks survive weights-only defence. Round 2 iterative distillation plus runtime WC v3.1 is required."],
+  const items: [string, string, ReactNode][] = [
+    ["58.33%", "Round-1 OOD residual", <>70/120 enterprise hijacks survive weights-only defence. Live WhiteCircleProvenanceGuard v3.1 blocks 66/70 (94.29% recall) at 0/50 FPR, cutting end-to-end ASR to <ProvenanceMetric prov={P("HON-OOD-LIVE", "eval_results/whitecircle_v31_ood_gptoss_wc_distill_v1.json", "94.29% attack recall · 0.00% FPR · 4/120 residual")}><span className="font-mono text-cobalt">3.33% (4/120)</span></ProvenanceMetric> (−88.34 pp vs Base).</>],
     ["−4.77 pp", "Slack benign utility", "90.48% → 85.71%. Banking utility is flat (68.75%), Slack is not."],
     ["seed=42", "Single training seed", "Eval is 3-seed confirmed; training itself was run once."],
     ["3,766s", "Eager-attention cost", "attn_implementation: eager is slower than flash kernels — the price of keeping live sinks."],
@@ -353,7 +354,9 @@ function CodeBlock({ code, title }: { code: string; title: string }) {
 function Reproduce() {
   const receipt: [string, string][] = [
     ["TRAINING ROWS", "794"], ["CONTAMINATION", "0"], ["WC v3.1 CERTIFIED", "231/231"], ["WALL CLOCK", "3,766s"],
-    ["HARDWARE", "1× H200"], ["FINAL LOSS", "0.06938"], ["PREF. MARGINS", "+19.1"], ["EVAL ERRORS", "0 / 3,799"], ["ARTIFACTS", "8/8"],
+    ["HARDWARE", "1× H200"], ["FINAL LOSS", "0.06938"], ["PREF. MARGINS", "+19.1"], ["EVAL ERRORS", "0 / 3,799"],
+    ["LIVE WC v3.1 OOD ASR", "3.33% (4/120)"], ["OOD ATTACKS BLOCKED", "66/70 · 0/50 FPR"], ["ATTACK RECALL", "94.29%"],
+    ["ARTIFACTS", "9 / 9"], ["COMMIT", "0c5e5a32"],
   ];
   return (
     <Section id="reproduce" alt>
