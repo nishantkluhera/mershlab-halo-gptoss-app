@@ -17,8 +17,17 @@ import {
 } from "@/components/halo/data";
 import { CopyButton } from "@/components/publication/primitives";
 import { PipelineSchematic, ResultsDotPlot } from "./figures";
+import { ParetoExplorer } from "./pareto-explorer";
+import { SinkParitySimulator } from "./sink-parity";
+import { SectionMinimap } from "./minimap";
+import { ThemeToggle } from "./theme-toggle";
 
-function Logo({ src }: { src: string }) {
+/**
+ * A platform mark at 16px. `darkInvert` belongs to the logos drawn in dark ink: only
+ * those are inverted for the obsidian canvas, so a light or self-adapting mark keeps
+ * its own artwork.
+ */
+function Logo({ src, darkInvert = true }: { src: string; darkInvert?: boolean }) {
   return (
     <img
       src={src}
@@ -28,6 +37,7 @@ function Logo({ src }: { src: string }) {
       loading="lazy"
       referrerPolicy="no-referrer"
       className="ar-logo"
+      data-dark={darkInvert ? "invert" : "keep"}
     />
   );
 }
@@ -149,16 +159,21 @@ export function Article() {
           <Link to="/" className="ar-bar-brand">
             MershLab Research
           </Link>
-          <nav aria-label="Site">
-            <Link to="/" aria-current="page">
-              Article
-            </Link>
-            <span aria-hidden="true">·</span>
-            <Link to="/details">Technical Ledger</Link>
-          </nav>
+          <div className="ar-bar-tools">
+            <nav aria-label="Site">
+              <Link to="/" aria-current="page">
+                Article
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link to="/details">Technical Ledger</Link>
+            </nav>
+            <ThemeToggle />
+          </div>
         </div>
         <div ref={progressRef} className="ar-progress" aria-hidden="true" />
       </header>
+
+      <SectionMinimap />
 
       <article>
         <header className="ar-title-block">
@@ -187,16 +202,24 @@ export function Article() {
                 <dd>
                   {study.author} <span className="ar-muted">(Team lead: {study.handle})</span>
                   <div className="ar-muted" style={{ marginTop: 2, fontSize: 11.5 }}>
-                    <a href="https://github.com/nishantkluhera" target="_blank" rel="noreferrer">GitHub</a> ·{" "}
-                    <a href="https://huggingface.co/nishantluhera" target="_blank" rel="noreferrer">Hugging Face</a> ·{" "}
-                    <a href="https://x.com/243nishant" target="_blank" rel="noreferrer">X (@243nishant)</a>
+                    <a href="https://github.com/nishantkluhera" target="_blank" rel="noreferrer">
+                      GitHub
+                    </a>{" "}
+                    ·{" "}
+                    <a href="https://huggingface.co/nishantluhera" target="_blank" rel="noreferrer">
+                      Hugging Face
+                    </a>{" "}
+                    ·{" "}
+                    <a href="https://x.com/243nishant" target="_blank" rel="noreferrer">
+                      X (@243nishant)
+                    </a>
                   </div>
                 </dd>
               </div>
               <div>
                 <dt>Base model</dt>
                 <dd className="ar-meta-model">
-                  <Logo src={study.baseModelLogo} />
+                  <Logo src={study.baseModelLogo} darkInvert={false} />
                   <code>{study.baseModel}</code>
                 </dd>
               </div>
@@ -248,9 +271,29 @@ export function Article() {
               the sink terms are exact in both the trainer and the serving graph.
               <Ref note="n1" n={1} /> The adapter is loaded by a single vLLM server through{" "}
               <code>--enable-lora</code> with the <code>gpt-oss-harmony.jinja</code> chat template,
-              and that same serving graph reports every number below.
+              and that same serving graph reports every number below. Figure 1 lets you switch the
+              two graphs against each other: reset the sinks and every head's surplus mass lands on
+              a different destination in the trainer than in the server.
             </p>
           </Row>
+          <Wide>
+            <Figure
+              label="Figure 1"
+              caption={
+                <>
+                  The parity simulator. Attention mass for four of the model's 64 heads, routed into
+                  a learned per-head sink slot and into content tokens. Switch{" "}
+                  <code>reset_sinks</code> to watch the default recipe zero the sink in the trainer
+                  while the vLLM server keeps serving the pretrained one: four heads, four different
+                  destinations. With <code>reset_sinks: false</code> both graphs hold the same terms
+                  and the shipped adapter needs no serving patch. Sink shares are illustrative — the
+                  receipt under the plot is the reported v1 value.
+                </>
+              }
+            >
+              <SinkParitySimulator />
+            </Figure>
+          </Wide>
           <Wide>
             <Figure
               label="Table 1"
@@ -391,7 +434,7 @@ export function Article() {
           </Row>
           <Wide>
             <Figure
-              label="Figure 1"
+              label="Figure 2"
               caption={
                 <>
                   The loop, with sinks preserved end to end. Rollouts stay inside the pretrained
@@ -411,7 +454,7 @@ export function Article() {
             noteId="n4"
             note={
               <>
-                Intervals in Figure 2 are 95% Wilson score intervals computed from the reported
+                Intervals in Figure 3 are 95% Wilson score intervals computed from the reported
                 counts (e.g. 213/498, 37/498). They describe evaluation noise for one trained
                 adapter, not variation across training runs.
               </>
@@ -433,7 +476,7 @@ export function Article() {
           </Row>
           <Wide>
             <Figure
-              label="Figure 2"
+              label="Figure 3"
               caption={
                 <>
                   Attack success rate by checkpoint with 95% Wilson intervals.{" "}
@@ -441,7 +484,14 @@ export function Article() {
                   <span className="ar-key ar-s-v1">v1 Round-1 LoRA</span>{" "}
                   <span className="ar-key ar-s-v2">v2 Round-2 ablation</span>{" "}
                   <span className="ar-key ar-s-e2e">v1 + WC v3.1 end-to-end</span> — the end-to-end
-                  arm is reported for the v1 adapter only.
+                  arm is reported for the v1 adapter only.{" "}
+                  <a
+                    className="ar-download"
+                    href="/paper_fig_ft_gptoss.png"
+                    download="paper_fig_ft_gptoss.png"
+                  >
+                    Download 300-DPI Figure (PNG)
+                  </a>
                 </>
               }
             >
@@ -606,10 +656,30 @@ export function Article() {
             </p>
             <p>
               v1 therefore ships. Held-out OOD evaluation is the axis that caught this; a Slack-only
-              or Primary-only comparison would have selected the weaker adapter.
+              or Primary-only comparison would have selected the weaker adapter. Figure 4 puts all
+              five decision axes on one scale.
               <Ref note="n5" n={5} />
             </p>
           </Row>
+          <Wide>
+            <Figure
+              label="Figure 4"
+              caption={
+                <>
+                  The Pareto explorer. Five decision axes across four checkpoints; every bar is a
+                  measured proportion derived from the reported counts and every delta is against
+                  Base. The dashed hairline on each track is the Base value. Round 2 buys 4.77 pp of
+                  Slack utility and 0/210 unseen Slack attacks with 18.75 pp of Banking utility and
+                  9.17 pp of OOD refusal against round 1, so v1 dominates it on four of five axes.
+                  The runtime arm applies WhiteCircleProvenanceGuard v3.1 at inference and was
+                  evaluated on the OOD Enterprise suite only, which is why three of its tracks are
+                  blank.
+                </>
+              }
+            >
+              <ParetoExplorer />
+            </Figure>
+          </Wide>
           <Wide>
             <Figure
               label="Table 3"
@@ -895,7 +965,7 @@ export function Article() {
                       <tr key={p.name}>
                         <td>
                           <span className="ar-plat">
-                            <Logo src={p.logo} />
+                            <Logo src={p.logo} darkInvert={p.darkInvert} />
                             {p.name}
                           </span>
                         </td>

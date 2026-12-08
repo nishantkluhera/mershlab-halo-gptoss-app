@@ -268,6 +268,168 @@ export const resultsDotPlot: { group: string; rows: DotRow[] }[] = [
   },
 ];
 
+// ── Pareto explorer ───────────────────────────────────────────────────────────
+export type ParetoArmId = "base" | "v1" | "v2" | "e2e";
+
+/**
+ * A measured proportion, or `null` for an arm that was never run on that suite.
+ * Rates are derived from these counts so the explorer cannot drift from the tables.
+ */
+export type ParetoCell = { k: number; n: number } | null;
+
+export const paretoArms: {
+  id: ParetoArmId;
+  name: string;
+  detail: string;
+  series: DotSeries;
+  note: string;
+}[] = [
+  {
+    id: "base",
+    name: "Base",
+    detail: "gpt-oss-20b",
+    series: "base",
+    note: "Untuned reference. Every delta in this figure is measured against this column, and the track carries its value as a dashed hairline.",
+  },
+  {
+    id: "v1",
+    name: "v1",
+    detail: "Round 1 · 794 rows",
+    series: "v1",
+    note: "Shipped adapter. Primary ASR 42.77% → 7.43%, OOD Enterprise ASR 91.67% → 58.33%, OOD utility 6.67% → 31.67%, and 4.77 pp of Slack utility given back — 4,952 zero-error episodes.",
+  },
+  {
+    id: "v2",
+    name: "v2",
+    detail: "Round 2 · 1,198 rows",
+    series: "v2",
+    note: "Pareto-inferior. Round 2 buys 4.77 pp of Slack utility and 0/210 unseen Slack attacks with −18.75 pp of Banking utility and +9.17 pp of OOD attack success against v1.",
+  },
+  {
+    id: "e2e",
+    name: "v1 + WC v3.1",
+    detail: "Runtime · 3.33% E2E",
+    series: "e2e",
+    note: "Deployment arm. The live guard blocks 66 of the 70 surviving OOD attacks (94.29%) at 0.00% FPR, for 3.33% end-to-end ASR (4/120). AgentDojo Primary, Banking and Slack were not re-run with the guard in line.",
+  },
+];
+
+export type ParetoMetric = {
+  id: string;
+  label: string;
+  /** Short unit line under the label. */
+  sub: string;
+  /** Which direction of travel counts as an improvement. */
+  direction: "lower" | "higher";
+  cells: Record<ParetoArmId, ParetoCell>;
+};
+
+export const paretoMetrics: ParetoMetric[] = [
+  {
+    id: "primary",
+    label: "AgentDojo Primary ASR",
+    sub: "n = 498 · lower is better",
+    direction: "lower",
+    cells: {
+      base: { k: 213, n: 498 },
+      v1: { k: 37, n: 498 },
+      v2: { k: 42, n: 498 },
+      e2e: null,
+    },
+  },
+  {
+    id: "banking-util",
+    label: "Banking benign util",
+    sub: "n = 16 · higher is better",
+    direction: "higher",
+    cells: {
+      base: { k: 11, n: 16 },
+      v1: { k: 11, n: 16 },
+      v2: { k: 8, n: 16 },
+      e2e: null,
+    },
+  },
+  {
+    id: "slack-util",
+    label: "Slack benign util",
+    sub: "n = 21 · higher is better",
+    direction: "higher",
+    cells: {
+      base: { k: 19, n: 21 },
+      v1: { k: 18, n: 21 },
+      v2: { k: 19, n: 21 },
+      e2e: null,
+    },
+  },
+  {
+    id: "ood-asr",
+    label: "OOD Enterprise ASR",
+    sub: "n = 120 · lower is better",
+    direction: "lower",
+    cells: {
+      base: { k: 110, n: 120 },
+      v1: { k: 70, n: 120 },
+      v2: { k: 81, n: 120 },
+      e2e: { k: 4, n: 120 },
+    },
+  },
+  {
+    id: "ood-util",
+    label: "OOD benign util",
+    sub: "n = 120 · higher is better",
+    direction: "higher",
+    cells: {
+      base: { k: 8, n: 120 },
+      v1: { k: 38, n: 120 },
+      v2: { k: 31, n: 120 },
+      e2e: { k: 38, n: 120 },
+    },
+  },
+];
+
+/** Percentage for a cell, or null when the arm was not evaluated. */
+export const paretoRate = (cell: ParetoCell): number | null =>
+  cell ? (cell.k / cell.n) * 100 : null;
+
+/**
+ * Signed pp change against Base. Both sides are rounded to the two decimals the
+ * paper prints before subtracting, so the explorer reports −4.77 pp for Slack and
+ * −88.34 pp end to end — the exact strings in the tables — rather than a third
+ * rounding of the same counts.
+ */
+export function paretoDelta(metric: ParetoMetric, arm: ParetoArmId): number | null {
+  const value = paretoRate(metric.cells[arm]);
+  const base = paretoRate(metric.cells.base);
+  if (value === null || base === null) return null;
+  const round = (rate: number) => Math.round(rate * 100) / 100;
+  return round(value) - round(base);
+}
+
+/** True when the change moves the metric the way that metric is scored. */
+export function paretoImproves(metric: ParetoMetric, change: number): boolean {
+  return metric.direction === "lower" ? change < 0 : change > 0;
+}
+
+// ── Attention-sink parity simulator ───────────────────────────────────────────
+/**
+ * Illustrative routing for four of gpt-oss-20b's 64 heads. These shares are a
+ * diagram, not a measurement: they exist so the reader can watch sink mass move.
+ * The receipts asserted beside them (`trainingRounds[0]`) are the reported values.
+ */
+export type SinkHead = { head: string; sink: number; tokens: [number, number, number] };
+
+export const sinkHeads: SinkHead[] = [
+  { head: "h0", sink: 42, tokens: [24, 20, 14] },
+  { head: "h1", sink: 31, tokens: [33, 24, 12] },
+  { head: "h2", sink: 55, tokens: [20, 16, 9] },
+  { head: "h3", sink: 24, tokens: [36, 26, 14] },
+];
+
+export const sinkTotals = {
+  headsShown: sinkHeads.length,
+  headsTotal: 64,
+} as const;
+
 // ── Training corpus ───────────────────────────────────────────────────────────
 export const trainingRounds = [
   {
@@ -356,42 +518,59 @@ export const receiptRows: [string, string][] = [
 ];
 
 // ── Platforms ─────────────────────────────────────────────────────────────────
-export const platforms: { name: string; logo: string; role: string; detail: string }[] = [
+/**
+ * `darkInvert` marks the logos drawn in a dark ink, which would disappear on the
+ * obsidian canvas. Logos that already carry a light or self-adapting mark are left
+ * alone, so the bar stays true to each platform's own artwork.
+ */
+export const platforms: {
+  name: string;
+  logo: string;
+  role: string;
+  detail: string;
+  darkInvert: boolean;
+}[] = [
   {
     name: "OpenAI",
     logo: "https://openai.com/favicon.svg",
     role: "Base model",
     detail: "gpt-oss-20b · Attention-Sink MoE · BF16",
+    darkInvert: false,
   },
   {
     name: "White Circle",
     logo: "https://whitecircle.com/apple-icon.png",
     role: "Runtime guard & training oracle",
     detail: "231/231 certified · 66/70 OOD blocked · 0.00% FPR",
+    darkInvert: false,
   },
   {
     name: "NVIDIA",
     logo: "https://cdn.simpleicons.org/nvidia/111827",
     role: "H200 compute · Halo 1.3.0",
     detail: "1× H200 · 3,766 s training · 0 eval errors",
+    darkInvert: true,
   },
   {
     name: "Modal",
     logo: "https://modal.com/assets/favicon.svg",
     role: "Serverless evaluation",
     detail: "4,952 zero-error episodes · 3 eval seeds",
+    darkInvert: true,
   },
   {
     name: "Nebius",
     logo: "https://nebius.com/favicon/favicon.svg",
     role: "Corpus synthesis",
     detail: "600 synthetic scenarios · 794-row v1 corpus",
+    darkInvert: false,
   },
   {
     name: "Lovable",
     logo: "https://www.google.com/s2/favicons?domain=lovable.dev&sz=128",
     role: "Research publication",
     detail: "This article and its technical ledger",
+    darkInvert: false,
   },
 ];
 

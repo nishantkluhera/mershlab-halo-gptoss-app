@@ -13,6 +13,7 @@ import {
   serveCommand,
   trainCommand,
 } from "@/components/halo/data";
+import { ThemeToggle } from "@/components/article/theme-toggle";
 import { ContainmentMark, CopyButton, ProvenanceMetric } from "./primitives";
 
 const RAIL = [
@@ -62,9 +63,12 @@ export function DetailsLedger() {
     <div className="ledger-shell">
       <header className="ledger-hero">
         <div className="ledger-hero-inner">
-          <Link to="/" className="back-link">
-            <ArrowLeft /> Back to publication
-          </Link>
+          <div className="ledger-topbar">
+            <Link to="/" className="back-link">
+              <ArrowLeft /> Back to publication
+            </Link>
+            <ThemeToggle />
+          </div>
           <div className="ledger-brand">
             <ContainmentMark />
             <span>MERSHLAB / TECHNICAL LEDGER</span>

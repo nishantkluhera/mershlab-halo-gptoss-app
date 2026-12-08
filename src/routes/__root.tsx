@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { THEME_BOOT_SCRIPT } from "../hooks/use-theme";
 
 function NotFoundComponent() {
   return (
@@ -82,10 +83,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ft-gpt-oss · MershLab Research" },
-      { name: "description", content: "Cross-architecture guardrail-to-weights distillation on gpt-oss-20b — Halo 2026." },
+      {
+        name: "description",
+        content: "Cross-architecture guardrail-to-weights distillation on gpt-oss-20b — Halo 2026.",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "ft-gpt-oss · MershLab Research" },
-      { property: "og:description", content: "Cross-architecture guardrail-to-weights distillation on gpt-oss-20b — Halo 2026." },
+      {
+        property: "og:description",
+        content: "Cross-architecture guardrail-to-weights distillation on gpt-oss-20b — Halo 2026.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -97,7 +104,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap",
+      },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
@@ -109,15 +119,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // The theme boot script writes `data-theme` on this element before hydration;
+    // suppressing the shallow attribute diff keeps that legitimate edit out of the console.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        {/* Paint the stored or system palette before the first frame, so a reader who
+            chose Obsidian Research never sees a light flash. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         {/* Figures start in their undrawn state and are revealed by an observer.
             Without JavaScript they must still read as finished diagrams. */}
         <noscript
           dangerouslySetInnerHTML={{
             __html:
-              "<style>.ar-progress{display:none}.ar-plot[data-motion] .ar-dot,.ar-plot[data-motion] .ar-ci-cap{transform:none}.ar-plot[data-motion] .ar-ci-arm{stroke-dasharray:none;stroke-dashoffset:0}.ar-pipeline[data-motion] .ar-edge{stroke-dasharray:none;stroke-dashoffset:0}.ar-pipeline[data-motion] .ar-arrowhead,.ar-pipeline[data-motion] .ar-arrowhead-lit{opacity:1}</style>",
+              "<style>.ar-progress{display:none}.ar-plot[data-motion] .ar-dot,.ar-plot[data-motion] .ar-ci-cap{transform:none}.ar-plot[data-motion] .ar-ci-arm{stroke-dasharray:none;stroke-dashoffset:0}.ar-pipeline[data-motion] .ar-edge{stroke-dasharray:none;stroke-dashoffset:0}.ar-pipeline[data-motion] .ar-arrowhead,.ar-pipeline[data-motion] .ar-arrowhead-lit{opacity:1}.ar-sim[data-motion] .ar-sim-seg,.ar-pareto[data-motion] .ar-pareto-fill{transform:var(--ar-seg,none)}</style>",
           }}
         />
       </head>

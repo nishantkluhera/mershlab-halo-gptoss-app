@@ -258,7 +258,69 @@
   --ar-c-v1: #1E293B;
   --ar-c-v2: #1D4ED8;
   --ar-c-e2e: #0F766E;
+  /* Plates inside figures: white in light, obsidian in dark. */
+  --ar-plate: #FFFFFF;
+  --ar-plate-2: #FAFAFA;
+  --ar-chip-line: #E5E5E5;
+  --ar-chip-hover: #F5F5F5;
+  --ar-chip-on: #141414;
+  --ar-chip-on-ink: #FFFFFF;
+  --ar-chip-on-sub: rgba(255, 255, 255, 0.72);
+  --ar-sink: #1D4ED8;
+  --ar-token: #94A3B8;
 }
+
+/*
+ * Obsidian Research. Every token above is answered here, so no surface, rule, series
+ * colour or plate has to guess what "dark" means; booktabs hairlines become
+ * rgba(255,255,255,0.10), a crisp printed rule rather than a grey smear.
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ar-paper: #0B0D11;
+  --ar-ink: #E8EAF0;
+  --ar-ink-2: #94A3B8;
+  --ar-abstract: #C7D0DE;
+  --ar-rule: rgba(255, 255, 255, 0.10);
+  --ar-rule-strong: rgba(255, 255, 255, 0.26);
+  --ar-link: #60A5FA;
+  --ar-fail: #F87171;
+  --ar-ok: #34D399;
+  --ar-mark: rgba(248, 113, 113, 0.14);
+  --ar-code-bg: #12151C;
+  --ar-code-hover: #171B23;
+  --ar-row-hover: rgba(255, 255, 255, 0.04);
+  --ar-note-wash: #12151C;
+  --ar-accent: #FDBA74;
+  --ar-c-base: #94A3B8;
+  --ar-c-v1: #E8EAF0;
+  --ar-c-v2: #60A5FA;
+  --ar-c-e2e: #34D399;
+  --ar-plate: #12151C;
+  --ar-plate-2: #171B23;
+  --ar-chip-line: rgba(255, 255, 255, 0.14);
+  --ar-chip-hover: rgba(255, 255, 255, 0.06);
+  --ar-chip-on: #E8EAF0;
+  --ar-chip-on-ink: #0B0D11;
+  --ar-chip-on-sub: rgba(11, 13, 17, 0.66);
+  --ar-sink: #60A5FA;
+  --ar-token: #475569;
+  background-color: #0B0D11;
+}
+[data-theme="dark"] body { background-color: #0B0D11; color: var(--ar-ink); }
+/* Dark-ink platform marks invert once, cleanly; the rest keep their own artwork. */
+[data-theme="dark"] .ar-logo[data-dark="invert"] { filter: grayscale(1) invert(1); opacity: 0.92; }
+[data-theme="dark"] .ar-box { fill: var(--ar-plate); }
+[data-theme="dark"] .ledger-hero { background: #12151C; border-bottom: 1px solid var(--ar-rule); }
+[data-theme="dark"] .ledger-callout { background: rgba(251, 146, 60, 0.10); }
+[data-theme="dark"] .ledger-table-wrap .ledger-total { background: rgba(255, 255, 255, 0.05); }
+[data-theme="dark"] .ledger-split-stats > div { background: rgba(52, 211, 153, 0.08); }
+[data-theme="dark"] .ledger-split-stats > div.ledger-warning { background: rgba(248, 113, 113, 0.10); }
+[data-theme="dark"] .ledger-split-stats strong { color: #34D399; }
+[data-theme="dark"] .ledger-split-stats .ledger-warning strong { color: #F87171; }
+[data-theme="dark"] .config-command { background: var(--ar-code-bg); }
+[data-theme="dark"] .copy-error { color: #F87171; }
+[data-theme="dark"] .provenance-popover { border-color: rgba(255, 255, 255, 0.18); }
 .ar { min-height: 100vh; background: var(--ar-paper); color: var(--ar-ink); font-family: var(--font-sans); }
 .ar a { color: var(--ar-link); }
 .ar a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -410,10 +472,12 @@
 .ar-frac > span:last-child { padding: 1px 3px 0; }
 .ar-main > p.ar-eq-where { font-size: 15px; color: var(--ar-ink-2); }
 
-.ar-code { position: relative; border-top: 1px solid var(--ar-rule); border-bottom: 1px solid var(--ar-rule); background: var(--ar-code-bg); transition: background-color 150ms ease, border-color 150ms ease; }
+/* The copy control owns its own column, so a long command scrolls under its own
+   edge instead of under the button. */
+.ar-code { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; border-top: 1px solid var(--ar-rule); border-bottom: 1px solid var(--ar-rule); background: var(--ar-code-bg); transition: background-color 150ms ease, border-color 150ms ease; }
 .ar-code:hover, .ar-code:focus-within { background-color: var(--ar-code-hover); border-color: var(--ar-code-hover); }
-.ar-code pre { margin: 0; padding: 14px 92px 14px 14px; overflow-x: auto; font-size: 12px; line-height: 1.6; }
-.ar-code .copy-control { position: absolute; top: 8px; right: 8px; }
+.ar-code pre { margin: 0; min-width: 0; padding: 14px; overflow-x: auto; font-size: 12px; line-height: 1.6; }
+.ar-code .copy-control { position: static; align-self: start; padding: 9px 10px 0 8px; }
 .ar-code .copy-control button { color: var(--ar-ink-2); }
 
 .ar-footer { margin-top: 80px; height: 64px; border-top: 1px solid var(--ar-rule); color: var(--ar-ink-2); font-size: 12px; }
@@ -570,4 +634,133 @@
   .ar-pipeline[data-motion] .ar-edge { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
   .ar-pipeline[data-motion] .ar-arrowhead,
   .ar-pipeline[data-motion] .ar-arrowhead-lit { animation: none; opacity: 1; }
+}
+
+/* ───────── Header tools · Paper ⇄ Obsidian Research ───────── */
+.ar-bar-tools { display: flex; align-items: center; gap: 14px; }
+.ar-theme { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 24px; margin: 0; padding: 0; border: 1px solid var(--ar-rule); border-radius: 3px; background: transparent; color: var(--ar-ink-2); cursor: pointer; transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease; }
+.ar-theme:hover { color: var(--ar-ink); border-color: var(--ar-ink-2); background: var(--ar-chip-hover); }
+.ar-theme:focus-visible { outline: 2px solid var(--ar-link); outline-offset: 2px; }
+.ar-theme-glyph { position: absolute; width: 15px; height: 15px; }
+.ar-theme-sun { display: none; }
+[data-theme="dark"] .ar-theme-sun { display: block; }
+[data-theme="dark"] .ar-theme-moon { display: none; }
+.ledger-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ledger-hero .ar-theme { color: #D4D4D8; border-color: rgba(255, 255, 255, 0.16); }
+.ledger-hero .ar-theme:hover { color: #FAFAFA; border-color: rgba(255, 255, 255, 0.34); background: rgba(255, 255, 255, 0.06); }
+/* At phone width the current page is implicit; the bar keeps the one useful link. */
+@media (max-width: 560px) { .ar-bar nav span, .ar-bar nav a[aria-current="page"] { display: none; } }
+
+/* ───────── Left-gutter section index (≥1360px) ───────── */
+.ar-map { display: none; }
+@media (min-width: 1360px) {
+  .ar-map { position: fixed; top: 96px; left: max(16px, calc(50% - 676px)); z-index: 20; display: block; width: 148px; font-size: 11px; line-height: 1.35; }
+}
+.ar-map-title { margin: 0 0 12px; color: var(--ar-ink-2); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; }
+.ar-map ol { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--ar-rule); }
+.ar-map li { margin: 0; padding: 0; }
+.ar-map a { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 4px; margin-left: -1px; padding: 6px 0 6px 12px; border-left: 1px solid transparent; color: var(--ar-ink-2); text-decoration: none; transition: color 150ms ease, border-color 150ms ease; }
+.ar-map a:hover { color: var(--ar-ink); }
+.ar-map a[data-active="true"] { border-left-color: var(--ar-ink); color: var(--ar-ink); }
+.ar-map-n { padding-top: 1px; font-family: var(--font-mono); font-size: 9px; font-variant-numeric: tabular-nums; }
+
+/* ───────── Shared segmented control (explorable figures) ───────── */
+.ar-sim-controls, .ar-pareto-controls { display: grid; gap: 8px; margin-bottom: 14px; }
+.ar-sim-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ar-pareto-controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 720px) {
+  .ar-sim-controls { grid-template-columns: minmax(0, 1fr); }
+  .ar-pareto-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ar-seg { display: grid; gap: 3px; min-height: 50px; margin: 0; padding: 8px 10px; border: 1px solid var(--ar-chip-line); border-radius: 3px; background: transparent; color: var(--ar-ink-2); text-align: left; font: inherit; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.ar-seg:hover { border-color: var(--ar-ink-2); }
+.ar-seg:focus-visible { outline: 2px solid var(--ar-link); outline-offset: 2px; }
+.ar-seg[data-pressed="true"] { border-color: var(--ar-chip-on); background: var(--ar-chip-on); color: var(--ar-chip-on-ink); }
+.ar-sim-controls .ar-seg code { color: var(--ar-ink); font-family: var(--font-mono); font-size: 11.5px; }
+.ar-sim-controls .ar-seg span { color: var(--ar-ink-2); font-size: 10.5px; }
+.ar-sim-controls .ar-seg[data-pressed="true"] code { color: var(--ar-chip-on-ink); }
+.ar-sim-controls .ar-seg[data-pressed="true"] span { color: var(--ar-chip-on-sub); }
+.ar-pareto-controls .ar-seg { grid-template-columns: 8px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 8px; }
+.ar-arm-chip { grid-row: 1 / span 2; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.ar-arm-name { color: var(--ar-ink); font-size: 11.5px; font-weight: 500; }
+.ar-arm-detail { color: var(--ar-ink-2); font-family: var(--font-mono); font-size: 9px; }
+.ar-seg[data-pressed="true"] .ar-arm-name { color: var(--ar-chip-on-ink); }
+.ar-seg[data-pressed="true"] .ar-arm-detail { color: var(--ar-chip-on-sub); }
+.ar-seg[data-pressed="true"] .ar-arm-chip { box-shadow: 0 0 0 1px var(--ar-chip-on-ink); }
+
+/* ───────── Wide figures scroll on phones; say so, once ───────── */
+.ar-scroll-hint { display: none; margin: 0 0 6px; color: var(--ar-ink-2); font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.02em; }
+@media (max-width: 720px) { .ar-scroll-hint { display: block; } }
+
+/* ───────── Figure 1 · attention-sink parity simulator ───────── */
+.ar-sim-plot { display: block; width: 100%; min-width: 640px; height: auto; font-family: var(--font-sans); }
+.ar-sim-head { fill: var(--ar-ink-2); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; }
+.ar-sim-head-label { fill: var(--ar-ink-2); font-family: var(--font-mono); font-size: 10.5px; }
+.ar-sim-track { fill: var(--ar-plate-2); stroke: var(--ar-rule); stroke-width: 1; }
+.ar-sim-seg { transform: var(--ar-seg); transform-box: fill-box; transform-origin: left center; transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ar-sim-sink { fill: var(--ar-sink); }
+.ar-sim-token { fill: var(--ar-token); }
+.ar-sim[data-motion="pending"] .ar-sim-seg { transform: scaleX(0); }
+.ar-sim-val { fill: var(--ar-ink); font-family: var(--font-mono); font-size: 9.5px; font-variant-numeric: tabular-nums; }
+.ar-sim-val[data-tone="fail"] { fill: var(--ar-fail); }
+.ar-sim-val[data-tone="ink"] { fill: var(--ar-ink); }
+.ar-sim-mark { fill: var(--ar-ink-2); font-family: var(--font-mono); font-size: 11px; }
+.ar-sim-mark[data-tone="fail"] { fill: var(--ar-fail); }
+.ar-sim-verdict { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.02em; }
+.ar-sim-verdict[data-tone="ok"] { fill: var(--ar-ok); }
+.ar-sim-verdict[data-tone="fail"] { fill: var(--ar-fail); }
+.ar-sim-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; color: var(--ar-ink-2); font-size: 11px; }
+.ar-sim-key .ar-key { color: var(--ar-ink); }
+.ar-sim-key .ar-key::before { background: var(--c, currentColor); }
+.ar-sim-key-sink { --c: var(--ar-sink); }
+.ar-sim-key-token { --c: var(--ar-token); }
+.ar-sim-foot { margin-left: auto; font-family: var(--font-mono); font-size: 9.5px; text-align: right; }
+.ar-sim-receipt { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 14px 0 0; border-top: 1px solid var(--ar-rule-strong); border-bottom: 1px solid var(--ar-rule-strong); }
+.ar-sim-receipt > div { padding: 8px 12px 9px 0; }
+.ar-sim-receipt > div + div { padding-left: 12px; border-left: 1px solid var(--ar-rule); }
+.ar-sim-receipt dt { color: var(--ar-ink-2); font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.ar-sim-receipt dd { margin: 3px 0 0; color: var(--ar-ink); font-size: 13px; }
+.ar-sim-receipt dd .ar-muted { font-size: 10.5px; }
+
+/* ───────── Figure 4 · Pareto explorer ───────── */
+.ar-pareto-plot { display: block; width: 100%; min-width: 640px; height: auto; font-family: var(--font-sans); }
+.ar-pareto-head { fill: var(--ar-ink-2); font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.06em; }
+.ar-pareto-label { fill: var(--ar-ink); font-size: 11.5px; }
+.ar-pareto-sub { fill: var(--ar-ink-2); font-family: var(--font-mono); font-size: 8.5px; }
+.ar-pareto-track { fill: var(--ar-plate-2); stroke: var(--ar-rule); stroke-width: 1; }
+.ar-pareto-track[data-empty="true"] { fill: url(#ar-pareto-hatch); }
+.ar-pareto-hatch-line { stroke: var(--ar-ink-2); stroke-width: 1; opacity: 0.35; }
+.ar-pareto-fill { fill: var(--c); transform: var(--ar-seg); transform-box: fill-box; transform-origin: left center; transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1), fill 220ms linear; }
+.ar-pareto[data-motion="pending"] .ar-pareto-fill { transform: scaleX(0); }
+.ar-pareto-base { stroke: var(--ar-ink-2); stroke-width: 1; stroke-dasharray: 2 2; opacity: 0.7; }
+.ar-pareto-value { fill: var(--ar-ink); font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.ar-pareto-value[data-tone="muted"] { fill: var(--ar-ink-2); }
+.ar-pareto-badge { fill: var(--ar-plate-2); stroke: var(--ar-rule); stroke-width: 1; }
+.ar-pareto-delta { font-family: var(--font-mono); font-size: 10px; font-variant-numeric: tabular-nums; }
+.ar-pareto-delta[data-tone="muted"] { fill: var(--ar-ink-2); }
+.ar-pareto-delta[data-tone="ok"] { fill: var(--ar-ok); }
+.ar-pareto-delta[data-tone="fail"] { fill: var(--ar-fail); }
+.ar-pareto-tick { fill: var(--ar-ink-2); font-family: var(--font-mono); font-size: 9px; }
+
+/* ───────── Stacked notes: one box, never a reflow ───────── */
+.ar-notes { display: grid; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ar-rule); }
+.ar-note { grid-area: 1 / 1; max-width: 720px; margin: 0; color: var(--ar-ink-2); font-size: 12.5px; line-height: 1.6; opacity: 0; visibility: hidden; transition: opacity 150ms ease; }
+.ar-note b { color: var(--ar-ink); font-weight: 600; }
+.ar-note b.ar-ok { color: var(--ar-ok); }
+.ar-note b.ar-fail { color: var(--ar-fail); }
+.ar-note[data-active="true"] { opacity: 1; visibility: visible; }
+
+/* ───────── 300-DPI figure download ───────── */
+.ar-download { display: inline-flex; align-items: baseline; gap: 4px; color: var(--ar-link); font-family: var(--font-mono); font-size: 10.5px; white-space: nowrap; }
+.ar-download::before { content: "↓"; font-size: 11px; }
+
+@media (max-width: 620px) {
+  .ar-sim-foot { margin-left: 0; text-align: left; }
+  .ar-sim-receipt { grid-template-columns: minmax(0, 1fr); }
+  .ar-sim-receipt > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--ar-rule); }
+  .ar-bar-tools { gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-sim-seg, .ar-pareto-fill, .ar-seg, .ar-theme, .ar-map a, .ar-note { transition: none; }
 }
