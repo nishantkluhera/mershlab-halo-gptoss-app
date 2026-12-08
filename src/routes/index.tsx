@@ -200,13 +200,13 @@ function Hero() {
   );
 }
 
-const LOGOS: { n: string; note: string; mark: ReactNode }[] = [
-  { n: "OpenAI", note: "gpt-oss-20b", mark: <g fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="9" cy="9" r="7" /><path d="M9 2v14M3 5.5l12 7M3 12.5l12-7" /></g> },
-  { n: "White Circle", note: "v3.1 oracle", mark: <circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" strokeWidth="2.4" /> },
-  { n: "NVIDIA", note: "Brev H200 · Halo 1.3.0", mark: <path d="M2 9c3-5 11-5 14 0-3 5-11 5-14 0zm7-3a3 3 0 100 6 3 3 0 000-6z" fill="currentColor" fillRule="evenodd" /> },
-  { n: "Modal", note: "H200 Stage 1", mark: <g fill="currentColor"><rect x="2" y="2" width="6" height="14" rx="1" /><rect x="10" y="2" width="6" height="14" rx="1" opacity="0.55" /></g> },
-  { n: "Nebius", note: "Token Factory", mark: <path d="M3 16V2l12 14V2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /> },
-  { n: "Lovable", note: "publication", mark: <path d="M9 15.5 3 9.6a3.4 3.4 0 016-3.6 3.4 3.4 0 016 3.6z" fill="currentColor" /> },
+const LOGOS: { n: string; note: string; src: string }[] = [
+  { n: "OpenAI", note: "gpt-oss-20b", src: "https://openai.com/favicon.svg" },
+  { n: "White Circle", note: "v3.1 oracle", src: "https://whitecircle.com/apple-icon.png" },
+  { n: "NVIDIA", note: "Brev H200 · Halo 1.3.0", src: "https://cdn.simpleicons.org/nvidia/111827" },
+  { n: "Modal", note: "H200 Stage 1", src: "https://modal.com/assets/favicon.svg" },
+  { n: "Nebius", note: "Token Factory", src: "https://nebius.com/favicon/favicon.svg" },
+  { n: "Lovable", note: "publication", src: "https://www.google.com/s2/favicons?domain=lovable.dev&sz=128" },
 ];
 
 function LogoBar({ dark = false }: { dark?: boolean }) {
@@ -215,7 +215,7 @@ function LogoBar({ dark = false }: { dark?: boolean }) {
       <ul className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
         {LOGOS.map((l) => (
           <li key={l.n} className="flex min-w-0 items-center gap-2.5">
-            <svg viewBox="0 0 18 18" width="18" height="18" className="shrink-0" aria-hidden="true">{l.mark}</svg>
+            <img src={l.src} alt={`${l.n} logo`} width={20} height={20} loading="lazy" className="h-5 w-5 shrink-0 object-contain grayscale opacity-80 transition hover:grayscale-0 hover:opacity-100" />
             <span className="min-w-0">
               <span className="block truncate text-[14px] font-semibold tracking-tight">{l.n}</span>
               <span className="block truncate font-mono text-[10px] opacity-70">{l.note}</span>
