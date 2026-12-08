@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
@@ -70,21 +70,34 @@ export function ProvenanceMetric({
 
 export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(
+    () => () => {
+      if (timer.current !== undefined) window.clearTimeout(timer.current);
+    },
+    [],
+  );
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
       setState("copied");
-      window.setTimeout(() => setState("idle"), 1800);
+      if (timer.current !== undefined) window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setState("idle"), 1800);
     } catch {
       setState("failed");
     }
   }
   return (
-    <span className="copy-control">
+    <span className="copy-control" data-state={state}>
       <Button type="button" variant="ghost" size="sm" onClick={copy} aria-label={label}>
-        {state === "copied" ? <Check /> : <Copy />}
-        {state === "copied" ? "Copied" : "Copy"}
+        {state === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        <span className="copy-label">{state === "copied" ? "Copied" : "Copy"}</span>
       </Button>
+      <span className="ar-sr-only" role="status">
+        {state === "copied" ? "Copied to clipboard." : ""}
+      </span>
       {state === "failed" && (
         <span role="alert" className="copy-error">
           Select the text to copy.

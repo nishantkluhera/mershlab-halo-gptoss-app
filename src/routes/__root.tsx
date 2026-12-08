@@ -112,6 +112,14 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        {/* Figures start in their undrawn state and are revealed by an observer.
+            Without JavaScript they must still read as finished diagrams. */}
+        <noscript
+          dangerouslySetInnerHTML={{
+            __html:
+              "<style>.ar-progress{display:none}.ar-plot[data-motion] .ar-dot,.ar-plot[data-motion] .ar-ci-cap{transform:none}.ar-plot[data-motion] .ar-ci-arm{stroke-dasharray:none;stroke-dashoffset:0}.ar-pipeline[data-motion] .ar-edge{stroke-dasharray:none;stroke-dashoffset:0}.ar-pipeline[data-motion] .ar-arrowhead,.ar-pipeline[data-motion] .ar-arrowhead-lit{opacity:1}</style>",
+          }}
+        />
       </head>
       <body>
         {children}

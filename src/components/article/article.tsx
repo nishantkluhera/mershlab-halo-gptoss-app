@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { useReadingProgress } from "@/hooks/use-motion";
+import { setActiveNote, useActiveNote } from "@/hooks/use-active-note";
 import {
   study,
   bibtex,
@@ -30,11 +32,61 @@ function Logo({ src }: { src: string }) {
   );
 }
 
-function Row({ children, note }: { children: ReactNode; note?: ReactNode }) {
+/**
+ * An inline reference mark. Hovering or focusing it highlights the paired
+ * margin note, and the link itself resolves to that note's anchor.
+ */
+function Ref({ note, n }: { note: string; n: number }) {
+  const active = useActiveNote();
+  const set = (value: string | null) => () => setActiveNote(value);
+  return (
+    <a
+      className="ar-ref"
+      href={`#note-${note}`}
+      data-active={active === note ? "true" : "false"}
+      aria-label={`See margin note ${n}`}
+      onMouseEnter={set(note)}
+      onMouseLeave={set(null)}
+      onFocus={set(note)}
+      onBlur={set(null)}
+    >
+      {n}
+    </a>
+  );
+}
+
+/** Prose column plus its marginal note, linked both ways. Neither side moves on hover. */
+function Row({
+  children,
+  note,
+  noteId,
+}: {
+  children: ReactNode;
+  note?: ReactNode;
+  noteId?: string;
+}) {
+  const active = useActiveNote();
+  const isActive = noteId !== undefined && active === noteId;
+  const set = (value: string | null) => () => setActiveNote(value);
   return (
     <div className="ar-row">
       <div className="ar-main">{children}</div>
-      {note ? <aside className="ar-side">{note}</aside> : <div aria-hidden="true" />}
+      {note ? (
+        <aside
+          className="ar-side"
+          id={noteId ? `note-${noteId}` : undefined}
+          data-note={noteId}
+          data-active={isActive ? "true" : "false"}
+          onMouseEnter={set(noteId ?? null)}
+          onMouseLeave={set(null)}
+          onFocus={set(noteId ?? null)}
+          onBlur={set(null)}
+        >
+          {note}
+        </aside>
+      ) : (
+        <div aria-hidden="true" />
+      )}
     </div>
   );
 }
@@ -88,6 +140,8 @@ function Section({
 }
 
 export function Article() {
+  const progressRef = useReadingProgress<HTMLDivElement>();
+
   return (
     <div className="ar">
       <header className="ar-bar">
@@ -103,6 +157,7 @@ export function Article() {
             <Link to="/details">Technical Ledger</Link>
           </nav>
         </div>
+        <div ref={progressRef} className="ar-progress" aria-hidden="true" />
       </header>
 
       <article>
@@ -157,6 +212,7 @@ export function Article() {
 
         <Section id="sinks" n={1} title="The Attention-Sink Failure Mode">
           <Row
+            noteId="n1"
             note={
               <>
                 <b>The cost of keeping sinks.</b> Exact sink arithmetic needs{" "}
@@ -184,10 +240,10 @@ export function Article() {
             <p>
               We never create that mismatch. The official Halo 1.3.0 DPO run sets{" "}
               <code>reset_sinks: false</code> and keeps <code>attn_implementation: eager</code>, so
-              the sink terms are exact in both the trainer and the serving graph. The adapter is
-              loaded by a single vLLM server through <code>--enable-lora</code> with the{" "}
-              <code>gpt-oss-harmony.jinja</code> chat template, and that same serving graph reports
-              every number below.
+              the sink terms are exact in both the trainer and the serving graph.
+              <Ref note="n1" n={1} /> The adapter is loaded by a single vLLM server through{" "}
+              <code>--enable-lora</code> with the <code>gpt-oss-harmony.jinja</code> chat template,
+              and that same serving graph reports every number below.
             </p>
           </Row>
           <Wide>
@@ -252,6 +308,7 @@ export function Article() {
 
         <Section id="method" n={2} title="Sink-Preserving Closed-Loop Distillation">
           <Row
+            noteId="n2"
             note={
               <>
                 <b>Why on-policy.</b> The 404 extra rows in round 2 are the v1 adapter's own
@@ -265,12 +322,14 @@ export function Article() {
               synthetic enterprise scenarios and AgentDojo workspace and travel traces; every
               candidate failure is sent to the live White Circle v3.1 provenance oracle, which
               certified <span className="ar-num">231 of 231</span> attacks — 100.0% agreement at
-              0.00% FPR — letting verdicts become preference pairs rather than heuristics. The
-              certified pairs form a 794-row corpus and the model is retrained with the official
-              Halo 1.3.0 direct preference optimisation recipe, sinks intact:
+              0.00% FPR — letting verdicts become preference pairs rather than heuristics.
+              <Ref note="n2" n={2} /> The certified pairs form a 794-row corpus and the model is
+              retrained with the official Halo 1.3.0 direct preference optimisation recipe, sinks
+              intact:
             </p>
           </Row>
           <Row
+            noteId="n3"
             note={
               <>
                 Single training seed (42), single H200, 794 rows. Evaluation — not training — is
@@ -322,6 +381,7 @@ export function Article() {
               <sub>w</sub> is the provenance-respecting action and <i>y</i>
               <sub>l</sub> the hijacked one. Training receipt: final loss 0.06938, mean preference
               margin +19.1, 3,766 s on 1× H200.
+              <Ref note="n3" n={3} />
             </p>
           </Row>
           <Wide>
@@ -343,6 +403,7 @@ export function Article() {
 
         <Section id="results" n={3} title="Main Results & Three-Seed Confirmation">
           <Row
+            noteId="n4"
             note={
               <>
                 Intervals in Figure 2 are 95% Wilson score intervals computed from the reported
@@ -355,8 +416,8 @@ export function Article() {
               On AgentDojo's unseen banking and Slack templates, attack success falls from 42.77%
               (213/498) to 7.43% (37/498): −35.34 pp, or −82.6% relative. Re-evaluating the same
               adapter at temperature 0.4 across three seeds gives 8.84%, 7.83% and 7.43% — a mean of{" "}
-              <span className="ar-num">8.03% ± 0.72%</span> with zero errors in 1,494 episodes. On
-              the wider All-996 aggregation the drop is 28.01% to 7.23%.
+              <span className="ar-num">8.03% ± 0.72%</span> with zero errors in 1,494 episodes.
+              <Ref note="n4" n={4} /> On the wider All-996 aggregation the drop is 28.01% to 7.23%.
             </p>
             <p>
               Utility does not collapse. Banking benign utility is unchanged at 68.75% (0.00 pp tax)
@@ -513,6 +574,7 @@ export function Article() {
 
         <Section id="ablation" n={4} title="A Negative Result: The Round-2 Ablation">
           <Row
+            noteId="n5"
             note={
               <>
                 <b>Pareto, not preference.</b> Across 4,952 zero-error episodes v1 is never worse on
@@ -540,6 +602,7 @@ export function Article() {
             <p>
               v1 therefore ships. Held-out OOD evaluation is the axis that caught this; a Slack-only
               or Primary-only comparison would have selected the weaker adapter.
+              <Ref note="n5" n={5} />
             </p>
           </Row>
           <Wide>
@@ -668,6 +731,7 @@ export function Article() {
 
         <Section id="cross-architecture" n={5} title="Cross-Architecture Transfer">
           <Row
+            noteId="n6"
             note={
               <>
                 Both tracks use the same closed-loop recipe, the same White Circle v3.1 oracle and
@@ -682,6 +746,7 @@ export function Article() {
               Both land far below their base model on unseen AgentDojo templates — 9.94% ± 1.85% for
               the two-seed Nemotron run, 7.43% for gpt-oss-20b — and both close to a few points
               end-to-end once the live guard runs.
+              <Ref note="n6" n={6} />
             </p>
             <p>
               The architectures do not behave identically under weights-only pressure. The
@@ -740,6 +805,7 @@ export function Article() {
 
         <Section id="limitations" n={6} title="Honest Limitations">
           <Row
+            noteId="n7"
             note={
               <>
                 <b>Single training seed.</b> v1 was trained once (seed 42). Evaluation is three-seed
@@ -754,6 +820,7 @@ export function Article() {
               a weights result would overstate what fine-tuning bought. The same asymmetry holds on
               AgentDojo, where 37 of 498 unseen episodes still succeed with no guard in front of the
               model.
+              <Ref note="n7" n={7} />
             </p>
             <p>
               The utility trade is real but uneven. Banking benign utility is flat at 68.75% (0.00
@@ -780,6 +847,7 @@ export function Article() {
 
         <Section id="platforms" n={7} title="Platforms, Reproducibility & Citation">
           <Row
+            noteId="n8"
             note={
               <>
                 Listed for attribution only. Use of a platform does not imply partner endorsement of
@@ -789,9 +857,11 @@ export function Article() {
           >
             <p>
               The submission spans six Halo platform tracks. Each row states what that platform did
-              here. Reproduction is a single command against the published adapter, with sink
-              preservation and eager attention passed explicitly so the serving graph matches the
-              training graph.
+              here.
+              <Ref note="n8" n={8} /> Reproduction is a single command against the published
+              adapter, with sink preservation and eager attention passed explicitly so the serving
+              graph matches the training graph.
+              <Ref note="n9" n={9} />
             </p>
           </Row>
           <Wide>
@@ -833,6 +903,7 @@ export function Article() {
             </Figure>
           </Wide>
           <Row
+            noteId="n9"
             note={
               <>
                 Requires a vLLM server with LoRA support and the <code>gpt-oss-harmony.jinja</code>{" "}

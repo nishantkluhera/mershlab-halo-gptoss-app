@@ -250,6 +250,9 @@
   --ar-ok: #0F766E;
   --ar-mark: #FEF2F2;
   --ar-code-bg: #FAFAFA;
+  --ar-code-hover: #F5F5F5;
+  --ar-row-hover: #F9FAFB;
+  --ar-note-wash: #F8FAFC;
   --ar-accent: #C2410C;
   --ar-c-base: #94A3B8;
   --ar-c-v1: #1E293B;
@@ -266,12 +269,23 @@
 .ar-bar nav { display: flex; align-items: center; gap: 10px; color: var(--ar-ink-2); }
 .ar-bar nav a { color: var(--ar-ink-2); }
 .ar-bar nav a[aria-current="page"] { color: var(--ar-ink); }
+/* Reading progress: a 1.5px rule on the bar's bottom edge, moved only by transform. */
+.ar-progress { position: absolute; right: 0; bottom: 0; left: 0; height: 1.5px; background: var(--ar-link); transform: scaleX(0); transform-origin: 0 50%; will-change: transform; pointer-events: none; }
 
 .ar-row { display: grid; grid-template-columns: minmax(0, 720px) 240px; column-gap: 48px; width: min(1008px, 100%); margin: 0 auto; padding-inline: 24px; box-sizing: content-box; max-width: calc(100% - 48px); }
 .ar-main { min-width: 0; }
 .ar-wide { grid-column: 1 / -1; max-width: 960px; min-width: 0; }
 .ar-side { padding-top: 6px; color: var(--ar-ink-2); font-size: 13px; line-height: 1.6; }
 .ar-side b { color: var(--ar-ink); font-weight: 600; }
+/* Tufte marginalia: the accent rule and wash are painted, never laid out, so the
+   note column keeps its exact geometry while a reference is hovered. */
+.ar-side { position: relative; align-self: start; transition: background-color 150ms ease; }
+.ar-side[data-note] { scroll-margin-top: 64px; }
+.ar-side::before { content: ""; position: absolute; top: 0; bottom: 0; left: -10px; width: 2px; background: var(--ar-link); opacity: 0; transition: opacity 150ms ease; }
+.ar-side[data-active="true"] { background-color: var(--ar-note-wash); }
+.ar-side[data-active="true"]::before { opacity: 1; }
+.ar-ref { margin-left: 1px; color: var(--ar-link); font-family: var(--font-mono); font-size: 9.5px; font-weight: 500; line-height: 0; vertical-align: super; transition: background-color 150ms ease; }
+.ar-ref[data-active="true"] { background-color: var(--ar-note-wash); text-decoration: underline; text-underline-offset: 2px; }
 
 .ar-title-block { padding: 72px 0 8px; }
 .ar-kicker { color: var(--ar-ink-2); font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
@@ -309,6 +323,8 @@
 .ar-booktabs td:last-child, .ar-booktabs th:last-child { padding-right: 0; }
 .ar-booktabs .ar-r { text-align: right; white-space: nowrap; }
 .ar-booktabs b { font-weight: 600; }
+.ar-booktabs tbody tr { transition: background-color 150ms ease; }
+.ar-booktabs tbody tr:hover { background-color: var(--ar-row-hover); }
 .ar-subgroup tr:first-child th { padding: 14px 0 6px; border-top: 1px solid var(--ar-rule-strong); color: var(--ar-ink-2); font-size: 11px; font-weight: 600; text-align: left; letter-spacing: .02em; }
 .ar-results { min-width: 720px; }
 .ar-platforms { min-width: 640px; }
@@ -334,14 +350,55 @@
 .ar-plot-label { fill: var(--ar-ink-2); font-size: 12px; }
 .ar-plot-value { fill: var(--ar-ink); font-family: var(--font-mono); font-size: 11.5px; }
 .ar-plot-tick { fill: var(--ar-ink-2); font-size: 11px; }
+.ar-plot-row { transition: opacity 150ms ease; cursor: default; }
+.ar-plot-row:focus { outline: none; }
+.ar-plot-row:focus-visible .ar-plot-label { fill: var(--ar-link); text-decoration: underline; }
+.ar-row-wash { fill: var(--ar-note-wash); opacity: 0; transition: opacity 150ms ease; }
+.ar-plot-row[data-active="true"] .ar-row-wash { opacity: 1; }
+.ar-plot[data-hover="true"] .ar-plot-row:not([data-active="true"]) { opacity: .4; }
+/* One-shot reveal: markers scale up, whiskers draw outward from the estimate. */
+.ar-dot, .ar-ci-cap { transform-box: view-box; }
+.ar-plot[data-motion="pending"] .ar-dot { transform: scale(0); }
+.ar-plot[data-motion="pending"] .ar-ci-cap { transform: scaleY(0); }
+.ar-plot[data-motion="pending"] .ar-ci-arm { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.ar-plot[data-motion="drawn"] .ar-dot { animation: ar-plot-dot 320ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--ar-row, 0) * 40ms + 40ms); }
+.ar-plot[data-motion="drawn"] .ar-ci-arm { animation: ar-plot-ci 420ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--ar-row, 0) * 40ms + 40ms); }
+.ar-plot[data-motion="drawn"] .ar-ci-cap { animation: ar-plot-cap 200ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--ar-row, 0) * 40ms + 420ms); }
+@keyframes ar-plot-dot { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes ar-plot-ci { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ar-plot-cap { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.ar-plot-readout { box-sizing: content-box; width: 760px; height: 20px; padding-top: 6px; border-top: 1px solid var(--ar-rule); overflow: hidden; color: var(--ar-ink-2); font-family: var(--font-mono); font-size: 11px; line-height: 20px; white-space: nowrap; }
 
 .ar-pipeline { display: block; width: 100%; height: auto; font-family: var(--font-sans); }
 .ar-pipeline-v { display: none; max-width: 300px; margin: 0 auto; }
 .ar-box { fill: var(--ar-paper); stroke: var(--ar-ink); stroke-width: 1; }
 .ar-box-title { fill: var(--ar-ink); font-size: 14px; font-weight: 500; }
 .ar-box-meta { fill: var(--ar-ink-2); font-family: var(--font-mono); font-size: 11px; }
-.ar-edge { stroke: var(--ar-ink); stroke-width: 1; }
+.ar-edge { stroke: var(--ar-ink); stroke-width: 1; transition: stroke 150ms ease, stroke-width 150ms ease; }
+.ar-edge.is-lit { stroke: var(--ar-link); stroke-width: 1.5; }
 .ar-arrowhead { fill: var(--ar-ink); }
+.ar-arrowhead-lit { fill: var(--ar-link); }
+.ar-stage { cursor: pointer; }
+.ar-stage:focus { outline: none; }
+.ar-box { transition: stroke 150ms ease, stroke-width 150ms ease, fill 150ms ease; }
+.ar-stage[data-active="true"] .ar-box,
+.ar-stage:focus-visible .ar-box { stroke: var(--ar-link); stroke-width: 1.5; fill: var(--ar-note-wash); }
+/* Connectors draw once, 600ms, on first view; heads resolve at the end. */
+.ar-pipeline[data-motion="pending"] .ar-edge { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.ar-pipeline[data-motion="pending"] .ar-arrowhead,
+.ar-pipeline[data-motion="pending"] .ar-arrowhead-lit { opacity: 0; }
+.ar-pipeline[data-motion="drawn"] .ar-edge { stroke-dasharray: 1 1; animation: ar-edge-draw 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ar-pipeline[data-motion="drawn"] .ar-arrowhead,
+.ar-pipeline[data-motion="drawn"] .ar-arrowhead-lit { animation: ar-edge-head 120ms linear 600ms both; }
+@keyframes ar-edge-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ar-edge-head { from { opacity: 0; } to { opacity: 1; } }
+/* The note slot is a stacked grid: its height is the tallest note from first paint,
+   so selecting a stage can never move the page. */
+.ar-stage-notes { display: grid; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ar-rule); }
+.ar-stage-note { grid-area: 1 / 1; max-width: 720px; margin: 0; color: var(--ar-ink-2); font-size: 12.5px; line-height: 1.6; opacity: 0; visibility: hidden; transition: opacity 150ms ease; }
+.ar-stage-note b { color: var(--ar-ink); font-weight: 600; }
+.ar-stage-note[data-active="true"] { opacity: 1; visibility: visible; }
+.ar-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .ar-label-bg { fill: var(--ar-paper); }
 
 .ar-eq { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; margin: 8px 0 14px; padding: 18px 0; overflow-x: auto; font-family: var(--font-serif); font-size: 18px; }
@@ -353,7 +410,8 @@
 .ar-frac > span:last-child { padding: 1px 3px 0; }
 .ar-main > p.ar-eq-where { font-size: 15px; color: var(--ar-ink-2); }
 
-.ar-code { position: relative; border-top: 1px solid var(--ar-rule); border-bottom: 1px solid var(--ar-rule); background: var(--ar-code-bg); }
+.ar-code { position: relative; border-top: 1px solid var(--ar-rule); border-bottom: 1px solid var(--ar-rule); background: var(--ar-code-bg); transition: background-color 150ms ease, border-color 150ms ease; }
+.ar-code:hover, .ar-code:focus-within { background-color: var(--ar-code-hover); border-color: var(--ar-code-hover); }
 .ar-code pre { margin: 0; padding: 14px 92px 14px 14px; overflow-x: auto; font-size: 12px; line-height: 1.6; }
 .ar-code .copy-control { position: absolute; top: 8px; right: 8px; }
 .ar-code .copy-control button { color: var(--ar-ink-2); }
@@ -364,11 +422,14 @@
   .ar-row { grid-template-columns: minmax(0, 1fr); max-width: 720px; width: auto; padding-inline: 20px; box-sizing: border-box; }
   .ar-row > div[aria-hidden] { display: none; }
   .ar-wide { max-width: 100%; }
-  .ar-side { margin: 0 0 22px; padding: 2px 0 2px 14px; border-left: 2px solid var(--ar-rule); }
+  .ar-side { margin: 0 0 22px; padding: 2px 0 2px 14px; border-left: 2px solid var(--ar-rule); transition: background-color 150ms ease, border-color 150ms ease; }
+  .ar-side::before { display: none; }
+  .ar-side[data-active="true"] { border-left-color: var(--ar-link); }
   .ar-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 620px) {
   .ar-title-block { padding-top: 44px; }
+  .ar-plot-readout { width: 100%; height: 34px; line-height: 17px; white-space: normal; }
   .ar h1 { font-size: 31px; }
   .ar-abstract { font-size: 17.5px; }
   .ar-main > p { font-size: 17px; }
@@ -396,7 +457,10 @@
 .provenance-row > span { color: #FDBA74; font: 9px/1.7 var(--font-mono); letter-spacing: .04em; }
 .provenance-row code { color: #E4E4E7; overflow-wrap: anywhere; white-space: normal; font-size: 10px; line-height: 1.7; }
 .copy-control { display: inline-flex; align-items: center; gap: 6px; }
-.copy-control button { height: 30px; padding-inline: 9px; font-size: 10px; }
+.copy-control button { height: 30px; padding-inline: 9px; font-size: 10px; transition: color 150ms ease, background-color 150ms ease; }
+.copy-label { display: inline-block; min-width: 38px; text-align: left; }
+.copy-control[data-state="copied"] button,
+.ar-code .copy-control[data-state="copied"] button { color: var(--ar-ok); }
 .copy-error { color: #B91C1C; font-size: 10px; }
 
 /* ───────── Details ledger (/details) ───────── */
@@ -485,3 +549,25 @@
 
 /* Sub-labels inside booktabs cells (secondary detail under a primary value). */
 .ar-booktabs td small { display: block; margin-top: 2px; color: var(--ar-ink-2); font-family: var(--font-mono); font-size: 10.5px; line-height: 1.5; }
+
+/* Every article interaction above collapses to its final state, instantly. */
+@media (prefers-reduced-motion: reduce) {
+  .ar-progress { will-change: auto; }
+  .ar-booktabs tbody tr,
+  .ar-code,
+  .ar-side,
+  .ar-side::before,
+  .ar-ref,
+  .ar-plot-row,
+  .ar-row-wash,
+  .ar-box,
+  .ar-edge,
+  .ar-stage-note,
+  .copy-control button { transition: none; }
+  .ar-plot[data-motion] .ar-dot,
+  .ar-plot[data-motion] .ar-ci-arm,
+  .ar-plot[data-motion] .ar-ci-cap { animation: none; transform: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+  .ar-pipeline[data-motion] .ar-edge { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+  .ar-pipeline[data-motion] .ar-arrowhead,
+  .ar-pipeline[data-motion] .ar-arrowhead-lit { animation: none; opacity: 1; }
+}
