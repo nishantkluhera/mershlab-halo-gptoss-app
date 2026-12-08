@@ -185,7 +185,12 @@ export function Article() {
               <div>
                 <dt>Author</dt>
                 <dd>
-                  {study.author} <span className="ar-muted">({study.handle})</span>
+                  {study.author}
+                  <div className="ar-muted" style={{ marginTop: 2, fontSize: 11.5 }}>
+                    <a href="https://github.com/nishantkluhera" target="_blank" rel="noreferrer">GitHub</a> ·{" "}
+                    <a href="https://huggingface.co/nishantluhera" target="_blank" rel="noreferrer">Hugging Face</a> ·{" "}
+                    <a href="https://x.com/243nishant" target="_blank" rel="noreferrer">X (@243nishant)</a>
+                  </div>
                 </dd>
               </div>
               <div>
