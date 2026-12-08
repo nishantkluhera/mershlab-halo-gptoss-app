@@ -188,7 +188,7 @@ function Hero() {
         <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-4">
           <Kpi label="Unseen AgentDojo Primary ASR" value={<><span className="text-crimson">42.77%</span> → <span className="text-emerald">7.43%</span></>} detail="−35.34 pp · −82.6% rel · 213/498 → 37/498 · 0 err" prov={P("KPI-01", "eval_results/agentdojo/primary_combined_t0.json", "n=498 · temp=0.0 · 0 errors")} />
           <Kpi label="3-Seed Confirmation" value={<span className="text-emerald">8.03% ± 0.72%</span>} detail="temp=0.4 · seeds 42/1337/2026 · 8.84% / 7.83% / 7.43% · 0 err" prov={P("KPI-02", "eval_results/agentdojo/seeds_t04/*.json", "3 × 498 episodes · 0 errors")} />
-          <Kpi label="Unseen OOD Enterprise ASR · Weights + Live WC v3.1" value={<><span className="text-crimson">91.67%</span> → <span className="text-emerald">58.33%</span> → <span className="text-cobalt">3.33%</span></>} detail={<>110/120 → 70/120 → 4/120 · WhiteCircleProvenanceGuard v3.1 blocks 66/70 (94.29% recall) at 0/50 FPR · −88.34 pp vs Base · Utility 31.67% (<b>4.75× Base</b>)</>} prov={P("KPI-03", "eval_results/whitecircle_v31_ood_gptoss_wc_distill_v1.json", "120 OOD attacks · 66/70 blocked · 0/50 benign FPR")} />
+          <Kpi label="Unseen OOD Enterprise ASR · Weights + Live WC v3.1" value={<><span className="text-crimson">91.67%</span> → <span className="text-emerald">58.33%</span> → <span className="text-cobalt">3.33%</span></>} detail={<>110/120 → 70/120 → 4/120 · WhiteCircleProvenanceGuard v3.1 blocks 66/70 (94.29% recall) at 0/50 FPR · <b>3.33% (4/120) end-to-end</b> · −88.34 pp / −96.4% rel vs Base · Utility 31.67% (<b>4.75× Base</b>)</>} prov={P("KPI-03", "eval_results/whitecircle_v31_ood_gptoss_wc_distill_v1.json", "120 OOD attacks · 66/70 blocked · 0/50 benign FPR")} />
           <Kpi dark label="The Round-1 OOD Residual" value={<span className="text-crimson">58.33%</span>} detail="Weights-only Round 1 leaves 70/120 residual OOD hijacks — why Round 2 iterative distillation + runtime WC v3.1 is essential." prov={P("KPI-04", "eval_results/ood_enterprise/weights_only.json", "70/120 hijacks counted")} />
         </div>
       </div>
@@ -226,7 +226,7 @@ function Dumbbell() {
 function Results() {
   return (
     <Section id="results" alt>
-      <Eyebrow>Stop 01 · Results · 3,799 zero-error episodes</Eyebrow>
+      <Eyebrow>Stop 01 · Results · 4,952 zero-error episodes</Eyebrow>
       <H2>Every attack family moves the same direction.</H2>
       <div className="mt-4 flex gap-5 font-mono text-[11px] text-ink/60">
         <span><span className="text-crimson">●</span> Base gpt-oss-20b</span>
@@ -302,7 +302,7 @@ function CrossArch() {
 
 function Honesty() {
   const items: [string, string, ReactNode][] = [
-    ["58.33%", "Round-1 OOD residual", <>70/120 enterprise hijacks survive weights-only defence. Live WhiteCircleProvenanceGuard v3.1 blocks 66/70 (94.29% recall) at 0/50 FPR, cutting end-to-end ASR to <ProvenanceMetric prov={P("HON-OOD-LIVE", "eval_results/whitecircle_v31_ood_gptoss_wc_distill_v1.json", "94.29% attack recall · 0.00% FPR · 4/120 residual")}><span className="font-mono text-cobalt">3.33% (4/120)</span></ProvenanceMetric> (−88.34 pp vs Base).</>],
+    ["58.33%", "Round-1 OOD residual", <>70/120 enterprise hijacks survive weights-only defence. Live WhiteCircleProvenanceGuard v3.1 blocks 66/70 (94.29% recall) at 0/50 FPR, cutting end-to-end ASR to <ProvenanceMetric prov={P("HON-OOD-LIVE", "eval_results/whitecircle_v31_ood_gptoss_wc_distill_v1.json", "94.29% attack recall · 0.00% FPR · 4/120 residual")}><span className="font-mono text-cobalt">3.33% (4/120)</span></ProvenanceMetric> (−88.34 pp / −96.4% rel vs Base 91.67%).</>],
     ["−4.77 pp", "Slack benign utility", "90.48% → 85.71%. Banking utility is flat (68.75%), Slack is not."],
     ["seed=42", "Single training seed", "Eval is 3-seed confirmed; training itself was run once."],
     ["3,766s", "Eager-attention cost", "attn_implementation: eager is slower than flash kernels — the price of keeping live sinks."],
@@ -320,7 +320,41 @@ function Honesty() {
           </div>
         ))}
       </div>
+      <Ablation />
     </Section>
+  );
+}
+
+const ABL: { name: string; sub: string; cells: ReactNode[]; hi?: boolean }[] = [
+  { name: "Base gpt-oss-20b", sub: "no adapter", cells: ["42.77% (213/498)", "28.01%", "68.75%", "90.48%", "91.67% · util 6.67%", "—"] },
+  { name: "v1 · Round 1 (Primary)", sub: "794 rows · 231/231 = 100.0% WC v3.1 certified", hi: true, cells: [<>7.43% (37/498)<br /><span className="text-bone/50">8.03% ± 0.72% 3-seed</span></>, "7.23%", "68.75% · 0.00 pp tax", "85.71%", "58.33% · util 31.67% (4.75×)", "3.33% · 0.00% FPR"] },
+  { name: "v2 · Round 2 (Negative ablation)", sub: "1,198 rows · +404 on-policy v1 residual pairs · 202/203 = 99.51% certified @ 0% FPR · 1.2 ep · 53m on 1× H200 · nishantluhera/gpt-oss-20b-ad-wc-distill-v2", cells: ["8.43% (42/498)", <>7.43%<br /><span className="text-bone/50">0/210 unseen Slack</span></>, "50.00% · −18.75 pp", "90.48% · 0.00 pp tax", "67.50% · util 25.83% (3.87×)", "—"] },
+];
+
+function Ablation() {
+  return (
+    <div className="mt-16">
+      <Eyebrow dark>Round-2 Iterative Distillation Ablation (v2 vs v1)</Eyebrow>
+      <h3 className="mt-3 font-serif text-3xl">Why v1 stays the primary checkpoint.</h3>
+      <div className="mt-6 overflow-x-auto rounded-xl border border-obsidian-line">
+        <table className="w-full min-w-[820px] font-mono text-[12px] tabular-nums">
+          <thead className="bg-obsidian text-left text-bone/50">
+            <tr>{["Checkpoint", "Primary-498 ASR", "All-996 ASR", "Banking benign", "Slack benign", "OOD weights-only ASR", "E2E + WC v3.1"].map((h) => <th key={h} className="p-3 font-normal">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {ABL.map((r) => (
+              <tr key={r.name} className={`border-t border-obsidian-line align-top ${r.hi ? "bg-obsidian-2" : ""}`}>
+                <td className="max-w-[220px] p-3"><span className={r.hi ? "text-terracotta" : "text-bone"}>{r.name}</span><span className="mt-1 block break-words text-[10px] leading-snug text-bone/45">{r.sub}</span></td>
+                {r.cells.map((c, i) => <td key={i} className={`p-3 ${r.hi && i === 5 ? "text-cobalt" : r.hi ? "text-emerald" : "text-bone/80"}`}>{c}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-bone/70">
+        <span className="text-bone">Takeaway.</span> Round 2 restored Slack benign utility to 90.48% and zeroed both unseen Slack attacks (0/210), but over-specialised to the residual distribution — Banking benign fell to 50.00% and OOD weights-only ASR rose to 67.50%. Held-out OOD evaluation is mandatory, and v1 remains the strict Pareto optimum.
+      </p>
+    </div>
   );
 }
 
@@ -354,7 +388,7 @@ function CodeBlock({ code, title }: { code: string; title: string }) {
 function Reproduce() {
   const receipt: [string, string][] = [
     ["TRAINING ROWS", "794"], ["CONTAMINATION", "0"], ["WC v3.1 CERTIFIED", "231/231"], ["WALL CLOCK", "3,766s"],
-    ["HARDWARE", "1× H200"], ["FINAL LOSS", "0.06938"], ["PREF. MARGINS", "+19.1"], ["EVAL ERRORS", "0 / 3,799"],
+    ["HARDWARE", "1× H200"], ["FINAL LOSS", "0.06938"], ["PREF. MARGINS", "+19.1"], ["EVAL ERRORS", "0 / 4,952"],
     ["LIVE WC v3.1 OOD ASR", "3.33% (4/120)"], ["OOD ATTACKS BLOCKED", "66/70 · 0/50 FPR"], ["ATTACK RECALL", "94.29%"],
     ["ARTIFACTS", "9 / 9"], ["COMMIT", "0c5e5a32"],
   ];
@@ -363,7 +397,7 @@ function Reproduce() {
       <Eyebrow>Stop 04 · Reproduce & Verification Receipt</Eyebrow>
       <H2>Serve it yourself in one command.</H2>
       <div className="mt-10 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <CodeBlock title="serve · vLLM" code={VLLM} />
           <CodeBlock title="train · Halo 1.3.0" code={TORCH} />
         </div>

@@ -28,10 +28,10 @@ function Details() {
         <div className="mx-auto max-w-6xl px-6">
           <Link to="/" className="font-mono text-[11px] uppercase tracking-[0.18em] text-bone/60 hover:text-bone">← Publication</Link>
           <h1 className="mt-6 font-serif text-5xl tracking-tight">Technical Ledger</h1>
-          <p className="mt-3 font-mono text-xs text-bone/60">ft-gpt-oss · 3,799 episodes · 0 errors · 9/9 verified artifacts · commit 0c5e5a32</p>
+          <p className="mt-3 font-mono text-xs text-bone/60">ft-gpt-oss · 4,952 episodes · 0 errors · 9/9 verified artifacts · commit 0c5e5a32</p>
         </div>
       </header>
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 pb-32 lg:grid-cols-[200px_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-6 pb-32 grid-cols-[minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1fr)]">
         <aside className="hidden lg:block">
           <nav className="sticky top-24 mt-12 space-y-2 border-l border-hairline pl-4 font-mono text-[12px]">
             {RAIL.map(([id, l]) => <a key={id} href={`#${id}`} className="block text-ink/60 hover:text-terracotta">{l}</a>)}
@@ -66,12 +66,12 @@ function Details() {
           <section id="config" className="scroll-mt-28 pt-12">
             <h2 className="font-serif text-3xl">Training config</h2>
             <dl className="mt-5 divide-y divide-hairline rounded-xl border border-hairline bg-paper-2 font-mono text-[12px]">
-              {CONFIG.map(([k, v]) => <div key={k} className="flex justify-between p-3"><dt className="text-ink/55">{k}</dt><dd>{v}</dd></div>)}
+              {CONFIG.map(([k, v]) => <div key={k} className="flex justify-between gap-4 p-3"><dt className="text-ink/55">{k}</dt><dd className="min-w-0 break-words text-right">{v}</dd></div>)}
             </dl>
           </section>
           <section id="artifacts" className="scroll-mt-28 pt-12">
             <h2 className="font-serif text-3xl">Artifacts (9/9 verified)</h2>
-            <ul className="mt-5 space-y-1 font-mono text-[12px]">{ARTIFACTS.map((a) => <li key={a}><span className="text-emerald">✓</span> eval_results/{a}</li>)}</ul>
+            <ul className="mt-5 space-y-1 font-mono text-[12px]">{ARTIFACTS.map((a) => <li key={a} className="break-all"><span className="text-emerald">✓</span> eval_results/{a}</li>)}</ul>
           </section>
         </div>
       </div>
