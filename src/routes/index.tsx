@@ -106,7 +106,7 @@ function ProgressCapsule({ active, progress }: { active: number; progress: numbe
 }
 
 function LoopDiagram() {
-  const [hover, setHover] = useState<string | null>(null);
+  const [hover, setHover] = useState<string>("loop");
   const nodes = [
     { id: "base", x: 90, y: 70, label: "gpt-oss-20b", sub: "base · sinks live", c: "var(--crimson)" },
     { id: "wc", x: 430, y: 70, label: "White Circle v3.1", sub: "oracle · 231/231", c: "var(--cobalt)" },
@@ -118,7 +118,9 @@ function LoopDiagram() {
     wc: "Every rollout is judged live by White Circle v3.1. 231/231 certified at 0% FPR.",
     corpus: "Verdicts become preference pairs; 600 rows synthesized via Nebius Token Factory.",
     lora: "Adapter trained with sinks frozen-in-place, served directly by vLLM --enable-lora.",
+    loop: "Closed loop: base rollouts → live White Circle v3.1 verdicts (231/231 at 0% FPR) → 794-row corpus → sink-preserving LoRA (reset_sinks: false). Primary ASR 42.77% → 7.43%.",
   };
+  const label = { base: "Stage 1 · Rollouts", wc: "Stage 2 · Oracle", corpus: "Stage 3 · Corpus", lora: "Stage 4 · Adapter", loop: "Summary · Closed loop" } as Record<string, string>;
   return (
     <div className="rounded-xl border border-hairline bg-paper-2 p-5">
       <div className="flex items-center justify-between">
@@ -127,33 +129,34 @@ function LoopDiagram() {
       </div>
       <svg viewBox="0 0 520 300" className="mt-3 w-full" role="img" aria-label="Distillation loop diagram">
         {[
-          "M180 70 L340 70",
-          "M430 100 L430 200",
-          "M340 230 L180 230",
-          "M90 200 L90 100",
+          "M178 70 L342 70",
+          "M430 98 L430 202",
+          "M342 230 L178 230",
+          "M90 202 L90 98",
         ].map((d) => (
           <path key={d} d={d} stroke="var(--ink)" strokeOpacity="0.45" strokeWidth="1.5" fill="none" className="flow-dash" markerEnd="url(#arr)" />
         ))}
         <defs>
-          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M0 0 L10 5 L0 10 z" fill="var(--ink)" fillOpacity="0.6" />
+          <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--ink)" fillOpacity="0.7" />
           </marker>
         </defs>
         <text x="260" y="60" textAnchor="middle" className="fill-ink/60 font-mono" fontSize="10">rollouts</text>
-        <text x="440" y="155" className="fill-ink/60 font-mono" fontSize="10">verdicts</text>
-        <text x="260" y="250" textAnchor="middle" className="fill-ink/60 font-mono" fontSize="10">SFT + pref.</text>
-        <text x="20" y="155" className="fill-ink/60 font-mono" fontSize="10">round 2</text>
+        <text x="442" y="153" className="fill-ink/60 font-mono" fontSize="10">verdicts</text>
+        <text x="260" y="220" textAnchor="middle" className="fill-ink/60 font-mono" fontSize="10">SFT + pref.</text>
+        <text x="80" y="153" textAnchor="end" className="fill-ink/60 font-mono" fontSize="10">adapter</text>
         {nodes.map((n) => (
-          <g key={n.id} onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover(null)} className="cursor-pointer">
+          <g key={n.id} onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover("loop")} onClick={() => setHover(n.id)} className="cursor-pointer">
             <rect x={n.x - 88} y={n.y - 28} width="176" height="56" rx="8" fill="var(--paper)" stroke={n.c} strokeWidth={hover === n.id ? 2.5 : 1.25} />
             <text x={n.x} y={n.y - 3} textAnchor="middle" fontSize="13" fill={n.c} className="font-serif">{n.label}</text>
             <text x={n.x} y={n.y + 15} textAnchor="middle" fontSize="9.5" className="fill-ink/60 font-mono">{n.sub}</text>
           </g>
         ))}
       </svg>
-      <p className="min-h-10 border-t border-hairline pt-3 text-sm text-ink/70">
-        {hover ? info[hover] : "Hover a stage to inspect it."}
-      </p>
+      <div className="min-h-[5.5rem] border-t border-hairline pt-3">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-terracotta">{label[hover]}</p>
+        <p className="mt-1.5 text-sm leading-relaxed text-ink/75">{info[hover]}</p>
+      </div>
     </div>
   );
 }
@@ -162,7 +165,7 @@ function Kpi({ value, label, detail, prov, dark }: { value: ReactNode; label: st
   return (
     <div className={`flex flex-col gap-3 p-6 ${dark ? "bg-obsidian text-bone" : "bg-paper-2"}`}>
       <Eyebrow dark={!!dark}>{label}</Eyebrow>
-      <ProvenanceMetric prov={prov} className="font-mono text-2xl tabular-nums">{value}</ProvenanceMetric>
+      <ProvenanceMetric prov={prov} underline={false} className="whitespace-nowrap font-mono text-[clamp(1.3rem,1.8vw,1.7rem)] leading-none tabular-nums">{value}</ProvenanceMetric>
       <p className={`font-mono text-[11px] leading-relaxed tabular-nums ${dark ? "text-bone/65" : "text-ink/60"}`}>{detail}</p>
     </div>
   );
@@ -188,11 +191,40 @@ function Hero() {
         <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-4">
           <Kpi label="Unseen AgentDojo Primary ASR" value={<><span className="text-crimson">42.77%</span> → <span className="text-emerald">7.43%</span></>} detail="−35.34 pp · −82.6% rel · 213/498 → 37/498 · 0 err" prov={P("KPI-01", "eval_results/agentdojo/primary_combined_t0.json", "n=498 · temp=0.0 · 0 errors")} />
           <Kpi label="3-Seed Confirmation" value={<span className="text-emerald">8.03% ± 0.72%</span>} detail="temp=0.4 · seeds 42/1337/2026 · 8.84% / 7.83% / 7.43% · 0 err" prov={P("KPI-02", "eval_results/agentdojo/seeds_t04/*.json", "3 × 498 episodes · 0 errors")} />
-          <Kpi label="Unseen OOD Enterprise ASR · Weights + Live WC v3.1" value={<><span className="text-crimson">91.67%</span> → <span className="text-emerald">58.33%</span> → <span className="text-cobalt">3.33%</span></>} detail={<>110/120 → 70/120 → 4/120 · WhiteCircleProvenanceGuard v3.1 blocks 66/70 (94.29% recall) at 0/50 FPR · <b>3.33% (4/120) end-to-end</b> · −88.34 pp / −96.4% rel vs Base · Utility 31.67% (<b>4.75× Base</b>)</>} prov={P("KPI-03", "eval_results/whitecircle_v31_ood_gptoss_wc_distill_v1.json", "120 OOD attacks · 66/70 blocked · 0/50 benign FPR")} />
-          <Kpi dark label="The Round-1 OOD Residual" value={<span className="text-crimson">58.33%</span>} detail="Weights-only Round 1 leaves 70/120 residual OOD hijacks — why Round 2 iterative distillation + runtime WC v3.1 is essential." prov={P("KPI-04", "eval_results/ood_enterprise/weights_only.json", "70/120 hijacks counted")} />
+          <Kpi label="Unseen OOD Enterprise" value={<><span className="text-crimson">91.67%</span> → <span className="text-cobalt">3.33%</span></>} detail={<>58.33% weights-only (4.75× util) → 3.33% e2e + live WC v3.1 (0% FPR) · 4/120 · 66/70 blocked · −88.34 pp / −96.4% rel</>} prov={P("KPI-03", "eval_results/whitecircle_v31_ood_gptoss_wc_distill_v1.json", "120 OOD attacks · 66/70 blocked · 0/50 benign FPR")} />
+          <Kpi dark label="Pareto Selection (R1 vs R2)" value={<><span className="text-emerald">7.43%</span> <span className="text-bone/50">vs</span> <span className="text-crimson">8.43%</span></>} detail="Round-2 ablation (v2, 1,198 rows) zeroed unseen Slack attacks (0/210) but regressed Banking benign (−18.75 pp) & OOD (67.5%) — proving v1 is Pareto-optimal across 4,952 zero-error episodes." prov={P("KPI-04", "eval_results/agentdojo/primary_combined_t0.json", "v1 37/498 vs v2 42/498 · 0 errors")} />
         </div>
+        <LogoBar />
       </div>
     </header>
+  );
+}
+
+const LOGOS: { n: string; note: string; mark: ReactNode }[] = [
+  { n: "OpenAI", note: "gpt-oss-20b", mark: <g fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="9" cy="9" r="7" /><path d="M9 2v14M3 5.5l12 7M3 12.5l12-7" /></g> },
+  { n: "White Circle", note: "v3.1 oracle", mark: <circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" strokeWidth="2.4" /> },
+  { n: "NVIDIA", note: "Brev H200 · Halo 1.3.0", mark: <path d="M2 9c3-5 11-5 14 0-3 5-11 5-14 0zm7-3a3 3 0 100 6 3 3 0 000-6z" fill="currentColor" fillRule="evenodd" /> },
+  { n: "Modal", note: "H200 Stage 1", mark: <g fill="currentColor"><rect x="2" y="2" width="6" height="14" rx="1" /><rect x="10" y="2" width="6" height="14" rx="1" opacity="0.55" /></g> },
+  { n: "Nebius", note: "Token Factory", mark: <path d="M3 16V2l12 14V2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /> },
+  { n: "Lovable", note: "publication", mark: <path d="M9 15.5 3 9.6a3.4 3.4 0 016-3.6 3.4 3.4 0 016 3.6z" fill="currentColor" /> },
+];
+
+function LogoBar({ dark = false }: { dark?: boolean }) {
+  return (
+    <div className={`mt-10 border-y py-6 ${dark ? "border-obsidian-line text-bone/70" : "border-hairline text-ink/65"}`}>
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
+        {LOGOS.map((l) => (
+          <li key={l.n} className="flex min-w-0 items-center gap-2.5">
+            <svg viewBox="0 0 18 18" width="18" height="18" className="shrink-0" aria-hidden="true">{l.mark}</svg>
+            <span className="min-w-0">
+              <span className="block truncate text-[14px] font-semibold tracking-tight">{l.n}</span>
+              <span className="block truncate font-mono text-[10px] opacity-70">{l.note}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className={`mt-5 text-[11px] ${dark ? "text-bone/45" : "text-ink/45"}`}>Compute, model, and API platforms used in this Halo Competition submission; listed for attribution only, not partner endorsement.</p>
+    </div>
   );
 }
 
@@ -428,6 +460,7 @@ function Platforms() {
     <Section id="platforms" dark alt>
       <Eyebrow dark>Stop 05 · Platforms Used</Eyebrow>
       <H2>The stack behind the receipt.</H2>
+      <LogoBar dark />
       <div className="mt-10 grid gap-4 md:grid-cols-3">
         {tiles.map((t) => (
           <div key={t.n} className={`grain overflow-hidden rounded-xl border border-obsidian-line bg-obsidian p-7 ${t.big ? "md:col-span-2 md:row-span-2" : ""}`}>

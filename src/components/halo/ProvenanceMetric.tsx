@@ -6,10 +6,12 @@ export function ProvenanceMetric({
   children,
   prov,
   className = "",
+  underline = true,
 }: {
   children: ReactNode;
   prov: Provenance;
   className?: string;
+  underline?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
@@ -32,7 +34,7 @@ export function ProvenanceMetric({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="cursor-help border-b border-dotted border-current/40 text-left font-[inherit]"
+        className={`cursor-help text-left font-[inherit] ${underline ? "border-b border-dotted border-current/40" : ""}`}
       >
         {children}
       </button>
