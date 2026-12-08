@@ -32,3 +32,6 @@ use the editor.
 ## Project rules
 - Publication data (rows, seeds) lives in src/components/halo/data.ts and is shared by `/` and `/details` so numbers never diverge.
 - Palette colors are semantic tokens in src/styles.css (paper, obsidian, ink, terracotta, emerald, crimson, cobalt); never hard-code hex in components.
+
+- Use semantic editorial tokens and the shared `figure-plate` utility for publication figures and ledger tables, keeping plate styling consistent across both public pages.
+- Keep reading progress in the sticky publication header as a native progress element, avoiding viewport-overlay controls and inline visual styles.

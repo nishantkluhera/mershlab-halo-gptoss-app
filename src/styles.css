@@ -33,6 +33,11 @@
   --font-serif: "Newsreader", Georgia, serif;
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-editorial-ink: var(--editorial-ink);
+  --color-editorial-accent: var(--editorial-accent);
+  --color-editorial-meta: var(--editorial-meta);
+  --color-editorial-rule: var(--editorial-rule);
+  --color-figure-surface: var(--figure-surface);
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
   --color-hairline: var(--hairline);
@@ -88,6 +93,11 @@
 }
 
 :root {
+  --editorial-ink: oklch(0.178 0 0);
+  --editorial-accent: oklch(0.555 0.163 49);
+  --editorial-meta: oklch(0.444 0.011 73.6);
+  --editorial-rule: oklch(0.178 0 0 / 10%);
+  --figure-surface: oklch(1 0 0 / 80%);
   --paper: oklch(0.984 0.005 84.6);
   --paper-2: oklch(1 0 0);
   --hairline: oklch(0.912 0.009 78.3);
@@ -198,3 +208,31 @@
 @keyframes flow { to { stroke-dashoffset: -40; } }
 @utility flow-dash { stroke-dasharray: 6 6; animation: flow 1.6s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .flow-dash { animation: none; } }
+
+
+@utility figure-plate {
+  border: 1px solid var(--editorial-rule);
+  border-radius: 6px;
+  background: var(--figure-surface);
+}
+
+.reading-progress {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--editorial-accent);
+}
+.reading-progress::-webkit-progress-bar { background: transparent; }
+.reading-progress::-webkit-progress-value { background: var(--editorial-accent); }
+.reading-progress::-moz-progress-bar { background: var(--editorial-accent); }
+
+.metric-rail > * + * { border-top: 1px solid var(--editorial-rule); }
+@media (min-width: 640px) {
+  .metric-rail > * + * { border-top: 0; }
+  .metric-rail > :nth-child(even) { border-left: 1px solid var(--editorial-rule); }
+  .metric-rail > :nth-child(n + 3) { border-top: 1px solid var(--editorial-rule); }
+}
+@media (min-width: 1024px) {
+  .metric-rail > * + * { border-left: 1px solid var(--editorial-rule); }
+  .metric-rail > :nth-child(n + 3) { border-top: 0; }
+}

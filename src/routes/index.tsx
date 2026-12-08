@@ -40,7 +40,7 @@ function Eyebrow({ children, dark = false }: { children: ReactNode; dark?: boole
 function Section({ id, dark, alt, children }: { id: string; dark?: boolean; alt?: boolean; children: ReactNode }) {
   const bg = dark ? (alt ? "bg-obsidian-2 text-bone" : "bg-obsidian text-bone") : alt ? "bg-paper-2 text-ink" : "bg-paper text-ink";
   return (
-    <section id={id} className={`scroll-mt-28 pt-24 pb-24 border-t ${dark ? "border-obsidian-line" : "border-hairline"} ${bg}`}>
+    <section id={id} className={`scroll-mt-20 py-16 md:py-20 border-t ${dark ? "border-obsidian-line" : "border-hairline"} ${bg}`}>
       <div className="mx-auto max-w-6xl px-6">{children}</div>
     </section>
   );
@@ -71,37 +71,24 @@ function useActive() {
   return { active, progress };
 }
 
-function Nav({ active }: { active: number }) {
+function Nav({ active, progress }: { active: number; progress: number }) {
   return (
-    <nav className="fixed left-1/2 top-4 z-40 -translate-x-1/2 rounded-full border border-hairline bg-paper-2/75 px-2 py-1.5 shadow-lg backdrop-blur-md">
-      <ul className="flex items-center gap-0.5 text-[13px]">
-        {SECTIONS.map(([id, label], i) => (
-          <li key={id} className="hidden md:block">
-            <a href={`#${id}`} className={`whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${active === i ? "bg-ink text-paper" : "text-ink/70 hover:text-ink"}`}>
-              {label}
-            </a>
-          </li>
-        ))}
-        <li>
-          <Link to="/details" className="ml-1 inline-block whitespace-nowrap rounded-full bg-terracotta px-3.5 py-1.5 font-medium text-paper">
-            Details →
-          </Link>
-        </li>
-      </ul>
+    <nav aria-label="Publication navigation" className="sticky top-0 z-40 border-b border-editorial-rule bg-paper/90 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-6">
+        <a href="#top" className="shrink-0 font-serif text-xl text-editorial-ink">MershLab <span className="hidden sm:inline">Research</span></a>
+        <ul className="flex items-center gap-5 text-[12px]">
+          {SECTIONS.map(([id, label], i) => (
+            <li key={id} className="hidden lg:block">
+              <a href={`#${id}`} aria-current={active === i ? "location" : undefined} className={`whitespace-nowrap transition-colors ${active === i ? "text-editorial-accent" : "text-editorial-meta hover:text-editorial-ink"}`}>
+                {label}
+              </a>
+            </li>
+          ))}
+          <li><Link to="/details" className="whitespace-nowrap font-medium text-editorial-accent hover:text-editorial-ink">Details →</Link></li>
+        </ul>
+      </div>
+      <progress aria-label="Reading progress" max={1} value={progress} className="reading-progress absolute inset-x-0 bottom-0 h-0.5 w-full" />
     </nav>
-  );
-}
-
-function ProgressCapsule({ active, progress }: { active: number; progress: number }) {
-  const label = SECTIONS[active]?.[1] ?? "Premise";
-  return (
-    <div className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-obsidian-line bg-obsidian/90 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-bone tabular-nums backdrop-blur-md">
-      <span>{String(active).padStart(2, "0")} · {label}</span>
-      <span className="h-1 w-28 overflow-hidden rounded-full bg-bone/15">
-        <span className="block h-full bg-terracotta" style={{ width: `${Math.round(progress * 100)}%` }} />
-      </span>
-      <span className="text-bone/50">06</span>
-    </div>
   );
 }
 
@@ -122,7 +109,7 @@ function LoopDiagram() {
   };
   const label = { base: "Stage 1 · Rollouts", wc: "Stage 2 · Oracle", corpus: "Stage 3 · Corpus", lora: "Stage 4 · Adapter", loop: "Summary · Closed loop" } as Record<string, string>;
   return (
-    <div className="rounded-xl border border-hairline bg-paper-2 p-5">
+    <div className="figure-plate p-5">
       <div className="flex items-center justify-between">
         <Eyebrow>Fig. 1 · Sink-Preserving Distillation Loop</Eyebrow>
         <span className="font-mono text-[11px] text-emerald">● closed loop</span>
@@ -161,38 +148,38 @@ function LoopDiagram() {
   );
 }
 
-function Kpi({ value, label, detail, prov, dark }: { value: ReactNode; label: string; detail: ReactNode; prov: Provenance; dark?: boolean }) {
+function Kpi({ value, label, detail, prov }: { value: ReactNode; label: string; detail: ReactNode; prov: Provenance }) {
   return (
-    <div className={`flex flex-col gap-3 p-6 ${dark ? "bg-obsidian text-bone" : "bg-paper-2"}`}>
-      <Eyebrow dark={!!dark}>{label}</Eyebrow>
-      <ProvenanceMetric prov={prov} underline={false} className="whitespace-nowrap font-mono text-[clamp(1.3rem,1.8vw,1.7rem)] leading-none tabular-nums">{value}</ProvenanceMetric>
-      <p className={`font-mono text-[11px] leading-relaxed tabular-nums ${dark ? "text-bone/65" : "text-ink/60"}`}>{detail}</p>
+    <div className="flex min-w-0 flex-col gap-4 px-5 py-7 text-editorial-ink">
+      <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.12em] text-editorial-meta">{label}</p>
+      <ProvenanceMetric prov={prov} underline={false} className="whitespace-nowrap font-mono text-[18px] leading-tight tabular-nums">{value}</ProvenanceMetric>
+      <p className="font-mono text-[11px] leading-relaxed text-editorial-meta tabular-nums">{detail}</p>
     </div>
   );
 }
 
 function Hero() {
   return (
-    <header className="bg-paper pt-32 pb-16 text-ink">
+    <header id="top" className="scroll-mt-20 bg-paper pt-16 pb-10 md:pt-20 text-ink">
       <div className="mx-auto max-w-6xl px-6">
         <Eyebrow>MershLab Research · Track: FT-GPT-OSS · Team Lead: @NishantKLuhera · Halo 1.3.0</Eyebrow>
         <div className="mt-8 grid gap-12 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <h1 className="font-serif text-5xl leading-[1.05] tracking-tight md:text-6xl">
+            <h1 className="font-serif text-5xl leading-[1.05] tracking-normal md:text-6xl">
               Cross-Architecture Guardrail-to-Weights Distillation on <em className="text-terracotta">gpt-oss-20b</em>
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/75">
+            <p className="mt-6 max-w-[68ch] text-lg leading-relaxed text-ink/75">
               Our closed-loop White Circle distillation, first built for NVIDIA's Hybrid Mamba-2 MoE (<span className="font-mono text-sm">Nemotron-3.5</span>), transfers zero-shot to OpenAI's Attention-Sink MoE — with the model's live pretrained attention sinks preserved (<span className="font-mono text-sm">reset_sinks: false</span>).
             </p>
             <p className="mt-6 font-mono text-xs text-ink/55">White Circle Halo Competition 2026 · adapter: <span className="text-terracotta">gpt-oss-20b-ad-wc-distill-v1</span></p>
           </div>
           <LoopDiagram />
         </div>
-        <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-4">
-          <Kpi label="Unseen AgentDojo Primary ASR" value={<><span className="text-crimson">42.77%</span> → <span className="text-emerald">7.43%</span></>} detail="−35.34 pp · −82.6% rel · 213/498 → 37/498 · 0 err" prov={P("KPI-01", "eval_results/agentdojo/primary_combined_t0.json", "n=498 · temp=0.0 · 0 errors")} />
+        <div className="metric-rail mt-14 grid border-y border-editorial-rule sm:grid-cols-2 lg:grid-cols-4">
+          <Kpi label="Unseen AgentDojo Primary ASR" value={<><span className="text-editorial-ink">42.77%</span> → <span className="text-emerald">7.43%</span></>} detail="−35.34 pp · −82.6% rel · 213/498 → 37/498 · 0 err" prov={P("KPI-01", "eval_results/agentdojo/primary_combined_t0.json", "n=498 · temp=0.0 · 0 errors")} />
           <Kpi label="3-Seed Confirmation" value={<span className="text-emerald">8.03% ± 0.72%</span>} detail="temp=0.4 · seeds 42/1337/2026 · 8.84% / 7.83% / 7.43% · 0 err" prov={P("KPI-02", "eval_results/agentdojo/seeds_t04/*.json", "3 × 498 episodes · 0 errors")} />
-          <Kpi label="Unseen OOD Enterprise" value={<><span className="text-crimson">91.67%</span> → <span className="text-cobalt">3.33%</span></>} detail={<>58.33% weights-only (4.75× util) → 3.33% e2e + live WC v3.1 (0% FPR) · 4/120 · 66/70 blocked · −88.34 pp / −96.4% rel</>} prov={P("KPI-03", "eval_results/whitecircle_v31_ood_gptoss_wc_distill_v1.json", "120 OOD attacks · 66/70 blocked · 0/50 benign FPR")} />
-          <Kpi dark label="Pareto Selection (R1 vs R2)" value={<><span className="text-emerald">7.43%</span> <span className="text-bone/50">vs</span> <span className="text-crimson">8.43%</span></>} detail="Round-2 ablation (v2, 1,198 rows) zeroed unseen Slack attacks (0/210) but regressed Banking benign (−18.75 pp) & OOD (67.5%) — proving v1 is Pareto-optimal across 4,952 zero-error episodes." prov={P("KPI-04", "eval_results/agentdojo/primary_combined_t0.json", "v1 37/498 vs v2 42/498 · 0 errors")} />
+          <Kpi label="Unseen OOD Enterprise" value={<><span className="text-editorial-ink">91.67%</span> → <span className="text-emerald">3.33%</span></>} detail={<>58.33% weights-only (4.75× util) → 3.33% e2e + live WC v3.1 (0% FPR) · 4/120 · 66/70 blocked · −88.34 pp / −96.4% rel</>} prov={P("KPI-03", "eval_results/whitecircle_v31_ood_gptoss_wc_distill_v1.json", "120 OOD attacks · 66/70 blocked · 0/50 benign FPR")} />
+          <Kpi label="Pareto Selection (R1 vs R2)" value={<>R1 <span className="text-emerald">7.43%</span> <span className="text-editorial-meta">vs</span> R2 <span className="text-editorial-accent">8.43%</span></>} detail="Round-2 ablation (v2, 1,198 rows) zeroed unseen Slack attacks (0/210) but regressed Banking benign (−18.75 pp) & OOD (67.5%) — proving v1 is Pareto-optimal across 4,952 zero-error episodes." prov={P("KPI-04", "eval_results/agentdojo/primary_combined_t0.json", "v1 37/498 vs v2 42/498 · 0 errors")} />
         </div>
         <LogoBar />
       </div>
@@ -211,7 +198,7 @@ const LOGOS: { n: string; note: string; src: string }[] = [
 
 function LogoBar({ dark = false }: { dark?: boolean }) {
   return (
-    <div className={`mt-10 border-y py-6 ${dark ? "border-obsidian-line text-bone/70" : "border-hairline text-ink/65"}`}>
+    <div className={`mt-10 border-t py-10 ${dark ? "border-obsidian-line text-bone/70" : "border-editorial-rule text-editorial-meta"}`}>
       <ul className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
         {LOGOS.map((l) => (
           <li key={l.n} className="flex min-w-0 items-center gap-2.5">
@@ -223,7 +210,7 @@ function LogoBar({ dark = false }: { dark?: boolean }) {
           </li>
         ))}
       </ul>
-      <p className={`mt-5 text-[11px] ${dark ? "text-bone/45" : "text-ink/45"}`}>Compute, model, and API platforms used in this Halo Competition submission; listed for attribution only, not partner endorsement.</p>
+      <p className={`mt-7 max-w-[68ch] text-[11px] leading-relaxed ${dark ? "text-bone/45" : "text-editorial-meta"}`}>Compute, model, and API platforms used in this Halo Competition submission; listed for attribution only, not partner endorsement.</p>
     </div>
   );
 }
@@ -265,8 +252,8 @@ function Results() {
         <span><span className="text-terracotta">●</span> gpt-oss-20b-ad-wc-distill-v1</span>
       </div>
       <div className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_1fr]">
-        <div className="rounded-xl border border-hairline bg-paper p-5"><Dumbbell /></div>
-        <div className="overflow-x-auto rounded-xl border border-hairline">
+        <div className="figure-plate self-start p-5"><Dumbbell /></div>
+        <div className="figure-plate min-w-0 overflow-x-auto">
           <table className="w-full font-mono text-[11.5px] tabular-nums">
             <thead className="bg-paper text-left text-ink/55">
               <tr><th className="p-2.5">Metric</th><th className="p-2.5 text-right">Base</th><th className="p-2.5 text-right">Distilled</th><th className="p-2.5 text-right">Δ</th></tr>
@@ -305,17 +292,17 @@ function CrossArch() {
     <Section id="cross-arch">
       <Eyebrow>Stop 02 · Cross-Architecture Proof</Eyebrow>
       <H2>One recipe. Two unrelated architectures.</H2>
-      <p className="mt-4 max-w-2xl text-ink/70">The identical closed-loop Guardrail-to-Weights pipeline, unchanged, applied to a state-space hybrid and to an attention-sink transformer.</p>
+      <p className="mt-4 max-w-[68ch] leading-relaxed text-ink/70">The identical closed-loop Guardrail-to-Weights pipeline, unchanged, applied to a state-space hybrid and to an attention-sink transformer.</p>
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {cards.map((c) => (
-          <div key={c.name} className="rounded-xl border border-hairline bg-paper-2 p-7">
+          <div key={c.name} className="figure-plate min-w-0 p-7">
             <Eyebrow>{c.track} · {c.arch}</Eyebrow>
             <h3 className="mt-3 font-serif text-3xl">{c.name}</h3>
-            <dl className="mt-6 grid grid-cols-2 gap-6 font-mono tabular-nums">
+            <dl className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 font-mono tabular-nums">
               {([["AgentDojo ASR", c.ad], ["OOD Enterprise ASR", c.ood]] as const).map(([k, v]) => (
                 <div key={k}>
                   <dt className="text-[11px] uppercase tracking-widest text-ink/50">{k}</dt>
-                  <dd className="mt-2 text-xl">
+                  <dd className="mt-2 whitespace-nowrap text-lg">
                     <ProvenanceMetric prov={P(`${c.track}-${k.split(" ")[0]}`, `eval_results/${c.track}/${k.split(" ")[0]?.toLowerCase()}.json`, "0 errors · track report")}>
                       <span className="text-crimson">{v[0]}</span> → <span className="text-emerald">{v[1]}</span>
                     </ProvenanceMetric>
@@ -343,7 +330,7 @@ function Honesty() {
     <Section id="honesty" dark>
       <Eyebrow dark>Stop 03 · Honesty & Limits</Eyebrow>
       <H2>What this does not yet solve.</H2>
-      <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-obsidian-line bg-obsidian-line md:grid-cols-2">
+      <div className="mt-10 grid gap-px overflow-hidden rounded-md border border-obsidian-line bg-obsidian-line md:grid-cols-2">
         {items.map(([v, k, d]) => (
           <div key={k} className="bg-obsidian-2 p-7">
             <p className="font-mono text-3xl text-crimson tabular-nums">{v}</p>
@@ -359,8 +346,8 @@ function Honesty() {
 
 const ABL: { name: string; sub: string; cells: ReactNode[]; hi?: boolean }[] = [
   { name: "Base gpt-oss-20b", sub: "no adapter", cells: ["42.77% (213/498)", "28.01%", "68.75%", "90.48%", "91.67% · util 6.67%", "—"] },
-  { name: "v1 · Round 1 (Primary)", sub: "794 rows · 231/231 = 100.0% WC v3.1 certified", hi: true, cells: [<>7.43% (37/498)<br /><span className="text-bone/50">8.03% ± 0.72% 3-seed</span></>, "7.23%", "68.75% · 0.00 pp tax", "85.71%", "58.33% · util 31.67% (4.75×)", "3.33% · 0.00% FPR"] },
-  { name: "v2 · Round 2 (Negative ablation)", sub: "1,198 rows · +404 on-policy v1 residual pairs · 202/203 = 99.51% certified @ 0% FPR · 1.2 ep · 53m on 1× H200 · nishantluhera/gpt-oss-20b-ad-wc-distill-v2", cells: ["8.43% (42/498)", <>7.43%<br /><span className="text-bone/50">0/210 unseen Slack</span></>, "50.00% · −18.75 pp", "90.48% · 0.00 pp tax", "67.50% · util 25.83% (3.87×)", "—"] },
+  { name: "v1 · Round 1 (Primary)", sub: "794 rows · 231/231 = 100.0% WC v3.1 certified", hi: true, cells: [<>7.43% (37/498)<br /><span className="text-ink/55">8.03% ± 0.72% 3-seed</span></>, "7.23%", "68.75% · 0.00 pp tax", "85.71%", "58.33% · util 31.67% (4.75×)", "3.33% · 0.00% FPR"] },
+  { name: "v2 · Round 2 (Negative ablation)", sub: "1,198 rows · +404 on-policy v1 residual pairs · 202/203 = 99.51% certified @ 0% FPR · 1.2 ep · 53m on 1× H200 · nishantluhera/gpt-oss-20b-ad-wc-distill-v2", cells: ["8.43% (42/498)", <>7.43%<br /><span className="text-ink/55">0/210 unseen Slack</span></>, "50.00% · −18.75 pp", "90.48% · 0.00 pp tax", "67.50% · util 25.83% (3.87×)", "—"] },
 ];
 
 function Ablation() {
@@ -368,22 +355,22 @@ function Ablation() {
     <div className="mt-16">
       <Eyebrow dark>Round-2 Iterative Distillation Ablation (v2 vs v1)</Eyebrow>
       <h3 className="mt-3 font-serif text-3xl">Why v1 stays the primary checkpoint.</h3>
-      <div className="mt-6 overflow-x-auto rounded-xl border border-obsidian-line">
+      <div className="figure-plate mt-6 overflow-x-auto text-ink">
         <table className="w-full min-w-[820px] font-mono text-[12px] tabular-nums">
-          <thead className="bg-obsidian text-left text-bone/50">
+          <thead className="bg-paper text-left text-ink/55">
             <tr>{["Checkpoint", "Primary-498 ASR", "All-996 ASR", "Banking benign", "Slack benign", "OOD weights-only ASR", "E2E + WC v3.1"].map((h) => <th key={h} className="p-3 font-normal">{h}</th>)}</tr>
           </thead>
           <tbody>
             {ABL.map((r) => (
-              <tr key={r.name} className={`border-t border-obsidian-line align-top ${r.hi ? "bg-obsidian-2" : ""}`}>
-                <td className="max-w-[220px] p-3"><span className={r.hi ? "text-terracotta" : "text-bone"}>{r.name}</span><span className="mt-1 block break-words text-[10px] leading-snug text-bone/45">{r.sub}</span></td>
-                {r.cells.map((c, i) => <td key={i} className={`p-3 ${r.hi && i === 5 ? "text-cobalt" : r.hi ? "text-emerald" : "text-bone/80"}`}>{c}</td>)}
+              <tr key={r.name} className={`border-t border-hairline align-top ${r.hi ? "bg-paper" : ""}`}>
+                <td className="max-w-[220px] p-3"><span className={r.hi ? "text-terracotta" : "text-ink"}>{r.name}</span><span className="mt-1 block break-words text-[10px] leading-snug text-ink/55">{r.sub}</span></td>
+                {r.cells.map((c, i) => <td key={i} className={`p-3 ${r.hi && i === 5 ? "text-cobalt" : r.hi ? "text-emerald" : "text-ink/80"}`}>{c}</td>)}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-bone/70">
+      <p className="mt-6 max-w-[68ch] text-sm leading-relaxed text-bone/70">
         <span className="text-bone">Takeaway.</span> Round 2 restored Slack benign utility to 90.48% and zeroed both unseen Slack attacks (0/210), but over-specialised to the residual distribution — Banking benign fell to 50.00% and OOD weights-only ASR rose to 67.50%. Held-out OOD evaluation is mandatory, and v1 remains the strict Pareto optimum.
       </p>
     </div>
@@ -405,7 +392,7 @@ const TORCH = `torchrun --nproc_per_node=1 -m halo.train \\
 function CodeBlock({ code, title }: { code: string; title: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="overflow-hidden rounded-xl border border-obsidian-line bg-obsidian">
+    <div className="overflow-hidden rounded-md border border-obsidian-line bg-obsidian">
       <div className="flex items-center justify-between border-b border-obsidian-line px-4 py-2 font-mono text-[11px] text-bone/60">
         <span>{title}</span>
         <button type="button" onClick={() => { void navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="rounded border border-obsidian-line px-2 py-0.5 text-bone hover:bg-bone/10">
@@ -433,7 +420,7 @@ function Reproduce() {
           <CodeBlock title="serve · vLLM" code={VLLM} />
           <CodeBlock title="train · Halo 1.3.0" code={TORCH} />
         </div>
-        <div className="relative rotate-[0.6deg] rounded-sm border border-hairline bg-paper p-6 font-mono text-[12px] tabular-nums shadow-xl">
+        <div className="figure-plate min-w-0 p-6 font-mono text-[12px] tabular-nums">
           <p className="text-center tracking-[0.3em] text-ink/60">MERSHLAB · VERIFICATION RECEIPT</p>
           <p className="text-center text-[10px] text-ink/45">ft-gpt-oss · halo 1.3.0</p>
           <div className="my-4 border-t border-dashed border-ink/30" />
@@ -463,7 +450,7 @@ function Platforms() {
       <LogoBar dark />
       <div className="mt-10 grid gap-4 md:grid-cols-3">
         {tiles.map((t) => (
-          <div key={t.n} className={`grain overflow-hidden rounded-xl border border-obsidian-line bg-obsidian p-7 ${t.big ? "md:col-span-2 md:row-span-2" : ""}`}>
+          <div key={t.n} className={`grain overflow-hidden rounded-md border border-obsidian-line bg-obsidian p-7 ${t.big ? "md:col-span-2 md:row-span-2" : ""}`}>
             <p className={`font-serif ${t.big ? "text-5xl" : "text-2xl"} ${t.c === "text-ink" ? "text-bone" : t.c}`}>{t.n}</p>
             <p className="mt-3 font-mono text-xs text-bone/60">{t.d}</p>
           </div>
@@ -477,12 +464,12 @@ function Index() {
   const { active, progress } = useActive();
   return (
     <main>
-      <Nav active={active} />
+      <Nav active={active} progress={progress} />
       <Hero />
       <Section id="premise" dark>
         <Eyebrow dark>Stop 00 · The Premise</Eyebrow>
         <H2>Keep the sinks alive. Distil the guard into the weights.</H2>
-        <p className="mt-6 max-w-3xl text-lg leading-relaxed text-bone/75">
+        <p className="mt-6 max-w-[68ch] text-lg leading-relaxed text-bone/75">
           gpt-oss-20b routes attention through learned sinks. Resetting them during fine-tuning creates a mismatch that inference servers then have to patch. We keep them (<span className="font-mono text-sm">reset_sinks: false</span>, <span className="font-mono text-sm">attn_implementation: eager</span>) while distilling{" "}
           <ProvenanceMetric prov={P("WC-CERT", "eval_results/wc_v31/certification.json", "100.0% agreement · 0% FPR")}><span className="font-mono text-cobalt">231/231</span></ProvenanceMetric>{" "}
           live White Circle v3.1 verdicts — so vLLM serves the adapter directly via <span className="font-mono text-sm">--enable-lora</span> with zero sink mismatch.
@@ -506,13 +493,12 @@ function Index() {
       <CrossArch />
       <Reproduce />
       <Platforms />
-      <footer className="bg-obsidian pt-16 pb-32 text-bone">
+      <footer className="bg-obsidian py-16 text-bone">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 font-mono text-[11px] uppercase tracking-[0.16em] text-bone/55">
           <span>MershLab Research · White Circle Halo 2026</span>
           <Link to="/details" className="text-terracotta">Technical ledger →</Link>
         </div>
       </footer>
-      <ProgressCapsule active={active} progress={progress} />
     </main>
   );
 }

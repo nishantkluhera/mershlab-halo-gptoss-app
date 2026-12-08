@@ -38,9 +38,9 @@ function Details() {
           </nav>
         </aside>
         <div>
-          <section id="per-attack" className="scroll-mt-28 pt-12">
+          <section id="per-attack" className="scroll-mt-20 pt-16">
             <h2 className="font-serif text-3xl">Per-attack results</h2>
-            <div className="mt-5 overflow-x-auto rounded-xl border border-hairline bg-paper-2">
+            <div className="mt-5 figure-plate min-w-0 overflow-x-auto">
               <table className="w-full font-mono text-[12px] tabular-nums">
                 <thead className="text-left text-ink/55"><tr>{["Group", "Metric", "n", "Base", "Distilled", "Δ", "Note"].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
                 <tbody>{rows.map((r) => (
@@ -51,9 +51,9 @@ function Details() {
               </table>
             </div>
           </section>
-          <section id="per-seed" className="scroll-mt-28 pt-12">
+          <section id="per-seed" className="scroll-mt-20 pt-16">
             <h2 className="font-serif text-3xl">Per-seed confirmation (temp=0.4)</h2>
-            <div className="mt-5 overflow-x-auto rounded-xl border border-hairline bg-paper-2">
+            <div className="mt-5 figure-plate min-w-0 overflow-x-auto">
               <table className="w-full font-mono text-[12px] tabular-nums">
                 <thead className="text-left text-ink/55"><tr>{["Seed", "ASR", "Hijacks", "Errors"].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
                 <tbody>
@@ -63,13 +63,13 @@ function Details() {
               </table>
             </div>
           </section>
-          <section id="config" className="scroll-mt-28 pt-12">
+          <section id="config" className="scroll-mt-20 pt-16">
             <h2 className="font-serif text-3xl">Training config</h2>
-            <dl className="mt-5 divide-y divide-hairline rounded-xl border border-hairline bg-paper-2 font-mono text-[12px]">
+            <dl className="mt-5 figure-plate divide-y divide-hairline font-mono text-[12px]">
               {CONFIG.map(([k, v]) => <div key={k} className="flex justify-between gap-4 p-3"><dt className="text-ink/55">{k}</dt><dd className="min-w-0 break-words text-right">{v}</dd></div>)}
             </dl>
           </section>
-          <section id="artifacts" className="scroll-mt-28 pt-12">
+          <section id="artifacts" className="scroll-mt-20 pt-16">
             <h2 className="font-serif text-3xl">Artifacts (9/9 verified)</h2>
             <ul className="mt-5 space-y-1 font-mono text-[12px]">{ARTIFACTS.map((a) => <li key={a} className="break-all"><span className="text-emerald">✓</span> eval_results/{a}</li>)}</ul>
           </section>
