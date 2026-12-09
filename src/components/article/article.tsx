@@ -389,8 +389,9 @@ export function Article() {
             noteId="n3"
             note={
               <>
-                Single training seed (42), single H200, 794 rows. Evaluation — not training — is
-                three-seed replicated.
+                Primary adapter trained on seed 42 (single H200, 794 rows) with 3-seed eval
+                confirmation; an independent second training seed (seed 43, 1,153 episodes, 0 err)
+                quantifies MoE training-seed variance in Section 6.
               </>
             }
           >
@@ -892,9 +893,10 @@ export function Article() {
             noteId="n7"
             note={
               <>
-                <b>Single training seed.</b> v1 was trained once (seed 42). Evaluation is three-seed
-                replicated at temperature 0.4; training variance is not estimated, and we do not
-                report an interval that would imply otherwise.
+                <b>Two training seeds (42 &amp; 43).</b> Independent seed 43 lands at 20.48%
+                AgentDojo Primary and 74.17% OOD weights-only (2-seed OOD 66.25% ± 11.20%), showing
+                real MoE LoRA seed variance — yet live White Circle v3.1 absorbs it to{" "}
+                <b>4.17%</b> (84/89 blocked, 0/50 FPR), giving <b>3.75% ± 0.59%</b> 2-seed E2E OOD.
               </>
             }
           >

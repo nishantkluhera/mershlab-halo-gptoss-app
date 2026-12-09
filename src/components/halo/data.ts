@@ -97,6 +97,15 @@ export const rows: Row[] = [
     kind: "asr",
   },
   {
+    label: "OOD + Live WC v3.1 (seed 43)",
+    group: "OOD Runtime",
+    base: 91.67,
+    ft: 4.17,
+    n: "120",
+    note: "84/89 blocked (94.38%) · 0/50 FPR · 5/120 ASR · 2-seed E2E 3.75% ± 0.59%",
+    kind: "asr",
+  },
+  {
     label: "Banking Benign Utility",
     group: "Utility",
     base: 68.75,
@@ -141,6 +150,9 @@ export const ARTIFACTS = [
   "wc_v31/certification.json",
   "training/receipt.json",
   "whitecircle_v31_ood_gptoss_wc_distill_v1.json",
+  "agentdojo_gptoss_wc_distill_v1_seed43.json",
+  "ood_enterprise_gptoss_wc_distill_v1_seed43.json",
+  "whitecircle_v31_ood_gptoss_wc_distill_v1_seed43.json",
 ];
 
 export const fmt = (v: number) => `${v.toFixed(2)}%`;
@@ -170,15 +182,16 @@ export const study = {
   baseModelLogo: "https://openai.com/favicon.svg",
   architecture: "OpenAI Attention-Sink MoE",
   halo: "Halo 1.3.0",
-  commit: "0c5e5a32",
+  commit: "0dec483b",
   author: "Nishant Luhera",
   handle: "@nishantkluhera",
   published: "December 2026 · Halo 1.3.0",
-  verifiedEpisodes: 4952,
+  verifiedEpisodes: 6105,
   errors: 0,
   adapters: {
     v1: "nishantluhera/gpt-oss-20b-ad-wc-distill-v1",
     v2: "nishantluhera/gpt-oss-20b-ad-wc-distill-v2",
+    seed43: "nishantluhera/gpt-oss-20b-ad-wc-distill-v1-seed43",
   },
 } as const;
 
@@ -509,12 +522,13 @@ export const receiptRows: [string, string][] = [
   ["HARDWARE", "1× H200"],
   ["FINAL LOSS", "0.06938"],
   ["PREF. MARGINS", "+19.1"],
-  ["EVAL ERRORS", "0 / 4,952"],
-  ["LIVE WC v3.1 OOD ASR", "3.33% (4/120)"],
-  ["OOD ATTACKS BLOCKED", "66/70 · 0/50 FPR"],
-  ["ATTACK RECALL", "94.29%"],
-  ["ARTIFACTS", "9 / 9"],
-  ["COMMIT", "0c5e5a32"],
+  ["EVAL ERRORS", "0 / 6,105"],
+  ["LIVE WC v3.1 OOD ASR", "3.33% (s42) · 4.17% (s43)"],
+  ["2-SEED E2E OOD MEAN", "3.75% ± 0.59% @ 0% FPR"],
+  ["OOD ATTACKS BLOCKED", "66/70 (s42) · 84/89 (s43)"],
+  ["ATTACK RECALL", "94.29% / 94.38%"],
+  ["ARTIFACTS", "12 / 12"],
+  ["COMMIT", "0dec483b"],
 ];
 
 // ── Platforms ─────────────────────────────────────────────────────────────────
@@ -583,19 +597,19 @@ export const crossArchitecture = [
     adapter: "nemotron-3.5-lightning-ad-wc-distill-v1",
     agent: "9.94% ± 1.85%",
     agentDetail: "2 training seeds · seed 42: 11.24% · seed 43: 8.63%",
-    oodWeights: "27.92%",
-    oodE2e: "5.00%",
-    oodDetail: "utility 55.00% ± 3.54% · 16.5× Base",
+    oodWeights: "27.92% ± 0.59%",
+    oodE2e: "3.33% ± 2.36%",
+    oodDetail: "5.00% (s42) / 1.67% (s43) · util 55.00% ± 3.54%",
   },
   {
     track: "ft-gpt-oss",
     model: "gpt-oss-20b",
     architecture: "OpenAI Attention-Sink MoE",
     adapter: "gpt-oss-20b-ad-wc-distill-v1",
-    agent: "7.43%",
-    agentDetail: "3 eval seeds: 8.03% ± 0.72% (8.84 / 7.83 / 7.43%)",
-    oodWeights: "58.33%",
-    oodE2e: "3.33%",
-    oodDetail: "utility 31.67% · 4.75× Base · sinks preserved",
+    agent: "7.43% (s42)",
+    agentDetail: "2 training seeds: 13.96% ± 9.23% (s42: 7.43% · s43: 20.48%)",
+    oodWeights: "66.25% ± 11.20%",
+    oodE2e: "3.75% ± 0.59%",
+    oodDetail: "3.33% (s42) / 4.17% (s43) · 0.00% FPR · sinks preserved",
   },
 ] as const;

@@ -64,7 +64,7 @@ describe("Attention-sink parity simulator", () => {
     );
     expect(container.textContent).toContain("0.06938");
     expect(container.textContent).toContain("+19.1");
-    expect(container.textContent).toContain("4,952");
+    expect(container.textContent).toContain("6,105");
     expect(container.querySelectorAll('.ar-sim-verdict[data-tone="ok"]')).toHaveLength(4);
   });
 
