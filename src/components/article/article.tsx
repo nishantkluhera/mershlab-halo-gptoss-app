@@ -235,6 +235,15 @@ export function Article() {
                 </dd>
               </div>
             </dl>
+            <details style={{ marginTop: 20, border: "1px solid var(--ar-rule)", borderRadius: 6, background: "var(--ar-plate)", padding: "10px 14px" }}>
+              <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 500, color: "var(--ar-ink)", listStyle: "none", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span>▶ Watch 36-second Research Film (1080p) — Sink-Preserving Distillation Overview</span>
+                <span className="ar-muted" style={{ fontSize: 11.5 }}>1.8 MB · MP4</span>
+              </summary>
+              <div style={{ marginTop: 12 }}>
+                <video controls playsInline preload="metadata" style={{ width: "100%", borderRadius: 4, display: "block", background: "#0B0D11" }} src="/research_film.mp4" />
+              </div>
+            </details>
           </Wide>
         </header>
 
