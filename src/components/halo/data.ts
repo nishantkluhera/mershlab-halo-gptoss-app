@@ -612,4 +612,15 @@ export const crossArchitecture = [
     oodE2e: "3.75% ± 0.59%",
     oodDetail: "3.33% (s42) / 4.17% (s43) · 0.00% FPR · sinks preserved",
   },
+  {
+    track: "ft-mistral",
+    model: "Ministral-3-8B-Instruct",
+    architecture: "Mistral Dense 8.9B VLM/Transformer",
+    adapter: "ministral-3-8b-ad-wc-distill-v2",
+    agent: "2.41% (12/498)",
+    agentDetail: "18.29% → 2.41% (p = 2.04e-16) · attention-only LoRA",
+    oodWeights: "16.67% (20/120)",
+    oodE2e: "0.83% (1/120)",
+    oodDetail: "19/20 blocked · 0.00% FPR · util 61.67% (2.31× Base)",
+  },
 ] as const;
