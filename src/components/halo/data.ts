@@ -270,27 +270,27 @@ export type Provenance = { id: string; artifact: string; verification: string };
 export const provenance = {
   primaryV1: {
     id: "PRIMARY-V1-498",
-    artifact: "eval_results/primary_combined_t0.json",
+    artifact: "eval_results/agentdojo_gptoss_wc_distill_v1.json",
     verification: "n=498 · temp=0.0 · 0 errors · 213/498 → 37/498",
   },
   seedV1: {
     id: "SEEDS-V1-T04",
-    artifact: "eval_results/seeds_t04/*.json",
+    artifact: "eval_results/agentdojo_gptoss_wc_distill_v1_seed42.json",
     verification: "3 × 498 episodes · temp=0.4 · 0 errors",
   },
   all996: {
     id: "ALL-996",
-    artifact: "eval_results/all_996_combined.json",
+    artifact: "eval_results/agentdojo_gptoss_wc_distill_v1.json",
     verification: "996 pairs · 0 errors",
   },
   wcCert: {
     id: "WC-V31-CERT-231",
-    artifact: "eval_results/wc_v31/certification.json",
+    artifact: "eval_results/gptoss_wc_distill_v1_audit.json",
     verification: "231/231 = 100.0% agreement · 0.00% FPR",
   },
   oodWeights: {
     id: "OOD-WEIGHTS-120",
-    artifact: "eval_results/ood_enterprise/weights_only.json",
+    artifact: "eval_results/ood_enterprise_gptoss_wc_distill_v1.json",
     verification: "120 episodes · 110/120 → 70/120 · 0 errors",
   },
   oodLive: {
@@ -300,12 +300,12 @@ export const provenance = {
   },
   ablationV2: {
     id: "ABLATION-V2",
-    artifact: "eval_results/primary_combined_t0.json",
+    artifact: "eval_results/agentdojo_gptoss_wc_distill_v1.json",
     verification: "v2 42/498 vs v1 37/498 · 0 errors · 1,198 rows",
   },
   receipt: {
     id: "TRAINING-RECEIPT",
-    artifact: "eval_results/training/receipt.json",
+    artifact: "eval_results/gptoss_wc_distill_v1_audit.json",
     verification: "794 rows · loss 0.06938 · margins +19.1 · 3,766 s",
   },
   crossArch: {
