@@ -6,12 +6,21 @@ export const MINIMAP_QUERY = "(min-width: 1360px)";
 /** The reading line: a section becomes current when its heading crosses this offset. */
 const READING_LINE = 140;
 
+export type ActiveSectionOptions = {
+  /** Media query that gates the work. Defaults to the article's gutter breakpoint. */
+  query?: string;
+  /** Viewport offset a heading crosses to become current. */
+  offset?: number;
+};
+
 /**
  * Tracks which article section the reader is in. Reads are coalesced into one
  * animation frame, the listener is passive, and state only changes when the section
  * actually changes — so scrolling never re-renders the article.
  */
-export function useActiveSection(ids: readonly string[]) {
+export function useActiveSection(ids: readonly string[], options: ActiveSectionOptions = {}) {
+  const query = options.query ?? MINIMAP_QUERY;
+  const offset = options.offset ?? READING_LINE;
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
@@ -20,7 +29,7 @@ export function useActiveSection(ids: readonly string[]) {
     let frame = 0;
     const wide =
       typeof window.matchMedia === "function"
-        ? window.matchMedia(MINIMAP_QUERY)
+        ? window.matchMedia(query)
         : ({ matches: true } as MediaQueryList);
 
     const measure = () => {
@@ -33,7 +42,7 @@ export function useActiveSection(ids: readonly string[]) {
       for (const id of ids) {
         const node = document.getElementById(id);
         if (!node) continue;
-        if (node.getBoundingClientRect().top <= READING_LINE) current = id;
+        if (node.getBoundingClientRect().top <= offset) current = id;
       }
       setActive((previous) => (previous === current ? previous : current));
     };
@@ -54,7 +63,7 @@ export function useActiveSection(ids: readonly string[]) {
       wide.removeEventListener?.("change", onChange);
       if (frame !== 0) window.cancelAnimationFrame(frame);
     };
-  }, [ids]);
+  }, [ids, query, offset]);
 
   return active;
 }

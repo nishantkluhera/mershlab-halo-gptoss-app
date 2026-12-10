@@ -132,7 +132,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <noscript
           dangerouslySetInnerHTML={{
             __html:
-              "<style>.ar-progress{display:none}.ar-plot[data-motion] .ar-dot,.ar-plot[data-motion] .ar-ci-cap{transform:none}.ar-plot[data-motion] .ar-ci-arm{stroke-dasharray:none;stroke-dashoffset:0}.ar-pipeline[data-motion] .ar-edge{stroke-dasharray:none;stroke-dashoffset:0}.ar-pipeline[data-motion] .ar-arrowhead,.ar-pipeline[data-motion] .ar-arrowhead-lit{opacity:1}.ar-sim[data-motion] .ar-sim-seg,.ar-pareto[data-motion] .ar-pareto-fill{transform:var(--ar-seg,none)}</style>",
+              "<style>.ar-progress{display:none}.ar-plot[data-motion] .ar-dot,.ar-plot[data-motion] .ar-ci-cap{transform:none}.ar-plot[data-motion] .ar-ci-arm{stroke-dasharray:none;stroke-dashoffset:0}.ar-pipeline[data-motion] .ar-edge{stroke-dasharray:none;stroke-dashoffset:0}.ar-pipeline[data-motion] .ar-arrowhead,.ar-pipeline[data-motion] .ar-arrowhead-lit{opacity:1}.ar-sim[data-motion] .ar-sim-seg,.ar-pareto[data-motion] .ar-pareto-fill,.ar-flow[data-motion] .ar-flow-fill,.ldg[data-motion] .ldg-fill{transform:var(--ar-seg,none)}.ar-flow[data-motion] .ar-flow-pulse{display:none}.ledger-section[data-reveal] > *,.ledger-reveal[data-reveal] > *{opacity:1;transform:none}</style>",
           }}
         />
       </head>

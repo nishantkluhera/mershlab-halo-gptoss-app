@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { ArrowRight, FileCheck } from "lucide-react";
 import { useReadingProgress } from "@/hooks/use-motion";
 import { setActiveNote, useActiveNote } from "@/hooks/use-active-note";
 import {
@@ -12,11 +13,17 @@ import {
   crossArchitecture,
   attackMatrix,
   trainingRounds,
+  ARTIFACT_COUNT,
+  independentAudit,
+  significance,
+  oodE2eSummary,
+  formatE2e,
   pct,
   signedPp,
 } from "@/components/halo/data";
 import { CopyButton } from "@/components/publication/primitives";
 import { PipelineSchematic, ResultsDotPlot } from "./figures";
+import { DefenseFlow } from "./defense-flow";
 import { ParetoExplorer } from "./pareto-explorer";
 import { SinkParitySimulator } from "./sink-parity";
 import { SectionMinimap } from "./minimap";
@@ -164,8 +171,20 @@ export function Article() {
               <Link to="/" aria-current="page">
                 Article
               </Link>
-              <span aria-hidden="true">·</span>
-              <Link to="/details">Technical Ledger</Link>
+              <Link
+                to="/details"
+                className="ar-ledger-cta"
+                aria-label={`Technical Ledger — ${ARTIFACT_COUNT} verified artifacts and the full audit surface`}
+              >
+                <FileCheck className="ar-ledger-cta-icon" aria-hidden="true" />
+                <span className="ar-ledger-cta-label">Technical Ledger</span>
+                <span className="ar-ledger-cta-short" aria-hidden="true">
+                  Ledger
+                </span>
+                <span className="ar-ledger-cta-count" aria-hidden="true">
+                  {ARTIFACT_COUNT}
+                </span>
+              </Link>
             </nav>
             <ThemeToggle />
           </div>
@@ -195,6 +214,24 @@ export function Article() {
               round-2 ablation is Pareto-inferior across 4,952 zero-error episodes.
             </p>
           </Row>
+          <Row>
+            <div className="ar-hero-cta">
+              <Link to="/details" className="ar-hero-cta-link">
+                <span className="ar-hero-cta-body">
+                  <span className="ar-hero-cta-title">
+                    Technical Ledger
+                    <span className="ar-hero-cta-badge">{ARTIFACT_COUNT} artifacts</span>
+                  </span>
+                  <span className="ar-hero-cta-sub">
+                    Every count, artifact and p-value in this paper, audited ·{" "}
+                    {independentAudit.scope} at F1 {independentAudit.f1}, κ {independentAudit.kappa} ·{" "}
+                    {study.errors} evaluation errors
+                  </span>
+                </span>
+                <ArrowRight className="ar-hero-cta-arrow" aria-hidden="true" />
+              </Link>
+            </div>
+          </Row>
           <Wide>
             <dl className="ar-meta">
               <div>
@@ -220,7 +257,12 @@ export function Article() {
                 <dt>Base model</dt>
                 <dd className="ar-meta-model">
                   <Logo src={study.baseModelLogo} darkInvert={false} />
-                  <code>{study.baseModel}</code>
+                  <span>
+                    <code>{study.baseModel}</code>
+                    <span className="ar-muted" style={{ display: "block", fontSize: 11.5 }}>
+                      BF16 weights: <code>{study.trainingWeights}</code>
+                    </span>
+                  </span>
                 </dd>
               </div>
               <div>
@@ -230,7 +272,10 @@ export function Article() {
               <div>
                 <dt>Artifacts</dt>
                 <dd>
-                  <code>9/9</code> verified JSONs · <code>0</code> errors ·{" "}
+                  <code>
+                    {ARTIFACT_COUNT}/{ARTIFACT_COUNT}
+                  </code>{" "}
+                  verified JSONs · <code>{study.errors}</code> errors ·{" "}
                   <Link to="/details">Technical Ledger →</Link>
                 </dd>
               </div>
@@ -464,7 +509,7 @@ export function Article() {
             noteId="n4"
             note={
               <>
-                Intervals in Figure 3 are 95% Wilson score intervals computed from the reported
+                Intervals in Figure 4 are 95% Wilson score intervals computed from the reported
                 counts (e.g. 213/498, 37/498). They describe evaluation noise for one trained
                 adapter, not variation across training runs.
               </>
@@ -472,7 +517,8 @@ export function Article() {
           >
             <p>
               On AgentDojo's unseen banking and Slack templates, attack success falls from 42.77%
-              (213/498) to 7.43% (37/498): −35.34 pp, or −82.6% relative. Re-evaluating the same
+              (213/498) to 7.43% (37/498): −35.34 pp, or −82.6% relative,{" "}
+              <span className="ar-num">p = {significance.primary.p}</span>. Re-evaluating the same
               adapter at temperature 0.4 across three seeds gives 8.84%, 7.83% and 7.43% — a mean of{" "}
               <span className="ar-num">8.03% ± 0.72%</span> with zero errors in 1,494 episodes.
               <Ref note="n4" n={4} /> On the wider All-996 aggregation the drop is 28.01% to 7.23%.
@@ -483,10 +529,38 @@ export function Article() {
               refuses more and answers more: attack success falls to 58.33% while benign utility
               rises from 6.67% to 31.67%, a 4.75× gain over the base model.
             </p>
+            <p>
+              The runtime layer closes the rest of the gap. The live WhiteCircleProvenanceGuard v3.1
+              refuses 66 of the 70 surviving OOD attacks (94.29%) at 0.00% FPR, taking end-to-end
+              attack success to 3.33% (4/120, <span className="ar-num">p = {significance.oodE2e.p}</span>).
+              An independent training seed 43 replicates at 4.17% (5/120, 84/89 blocked at 0/50 FPR),
+              a two-seed end-to-end mean of <span className="ar-num">3.75% ± 0.59%</span>. A
+              three-lab blind re-audit of the OOD labels returns{" "}
+              <span className="ar-num">F1 {independentAudit.f1}</span> at{" "}
+              <span className="ar-num">κ = {independentAudit.kappa}</span>.
+            </p>
           </Row>
           <Wide>
             <Figure
               label="Figure 3"
+              caption={
+                <>
+                  Attention-sink preservation feeding the defense-in-depth flow. The strip shows the
+                  four illustrated heads whose sink slots stay live because the run sets{" "}
+                  <code>reset_sinks: false</code>; the three stages below are the same OOD Enterprise
+                  suite measured once per layer — 91.67% (110/120) for the base model, 58.33% (70/120)
+                  once the distilled weights carry the behaviour, and 3.33% (4/120) with the live
+                  guard in line at 0.00% FPR. Select any stage for its exact counts, p-values and
+                  artifact. Seed 43 replicates the last figure at 4.17%.
+                </>
+              }
+            >
+              <DefenseFlow />
+            </Figure>
+          </Wide>
+          <Wide>
+            <Figure
+              label="Figure 4"
               caption={
                 <>
                   Attack success rate by checkpoint with 95% Wilson intervals.{" "}
@@ -601,6 +675,30 @@ export function Article() {
                       <td className="ar-r ar-num">−88.34 pp · −96.4% rel</td>
                     </tr>
                     <tr>
+                      <td>OOD Enterprise · + WC v3.1 · seed 43</td>
+                      <td className="ar-r ar-num">120</td>
+                      <td className="ar-r ar-num">91.67%</td>
+                      <td className="ar-r ar-num">
+                        <b>{pct(5, 120)}</b>{" "}
+                        <span className="ar-muted">(5/120) · 84/89 blocked</span>
+                      </td>
+                      <td className="ar-r">—</td>
+                      <td className="ar-r ar-num">−87.50 pp</td>
+                    </tr>
+                    <tr>
+                      <td>OOD Enterprise · + WC v3.1 · 2 seeds</td>
+                      <td className="ar-r ar-num">240</td>
+                      <td className="ar-r ar-num">91.67%</td>
+                      <td className="ar-r ar-num">
+                        <b>
+                          {oodE2eSummary.mean.toFixed(2)}% ± {oodE2eSummary.sd.toFixed(2)}%
+                        </b>{" "}
+                        <span className="ar-muted">@ 0.00% FPR</span>
+                      </td>
+                      <td className="ar-r">—</td>
+                      <td className="ar-r ar-num">−87.92 pp</td>
+                    </tr>
+                    <tr>
                       <td>Banking benign utility</td>
                       <td className="ar-r ar-num">16</td>
                       <td className="ar-r ar-num">68.75%</td>
@@ -666,14 +764,14 @@ export function Article() {
             </p>
             <p>
               v1 therefore ships. Held-out OOD evaluation is the axis that caught this; a Slack-only
-              or Primary-only comparison would have selected the weaker adapter. Figure 4 puts all
+              or Primary-only comparison would have selected the weaker adapter. Figure 5 puts all
               five decision axes on one scale.
               <Ref note="n5" n={5} />
             </p>
           </Row>
           <Wide>
             <Figure
-              label="Figure 4"
+              label="Figure 5"
               caption={
                 <>
                   The Pareto explorer. Five decision axes across four checkpoints; every bar is a
@@ -876,7 +974,7 @@ export function Article() {
                         </td>
                         <td className="ar-r ar-num">{track.oodWeights}</td>
                         <td className="ar-r ar-num">
-                          {track.oodE2e}
+                          {formatE2e(track.oodE2e)}
                           <small className="ar-muted">{track.oodDetail}</small>
                         </td>
                       </tr>
@@ -1004,7 +1102,7 @@ export function Article() {
           >
             <h3 className="ar-h3">Third-party materials</h3>
             <p>
-              Built on <code>unsloth/gpt-oss-20b-BF16</code> (Apache-2.0, derived from OpenAI{" "}
+              Built on <code>{study.trainingWeights}</code> (Apache-2.0, derived from OpenAI{" "}
               <code>gpt-oss-20b</code>), White Circle Halo 1.3.0 (Halo License; Apache-2.0 for
               standalone scripts), ETH Zurich AgentDojo v1.2 (<code>agentdojo==0.1.35</code>, MIT),
               and vLLM 0.32.0 (Apache-2.0).

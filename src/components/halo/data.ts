@@ -153,7 +153,11 @@ export const ARTIFACTS = [
   "agentdojo_gptoss_wc_distill_v1_seed43.json",
   "ood_enterprise_gptoss_wc_distill_v1_seed43.json",
   "whitecircle_v31_ood_gptoss_wc_distill_v1_seed43.json",
+  "openrouter_3lab_gptoss_ood_audit.json",
 ];
+
+/** Every artifact count in the publication is this one number. */
+export const ARTIFACT_COUNT = ARTIFACTS.length;
 
 export const fmt = (v: number) => `${v.toFixed(2)}%`;
 export const delta = (r: Row) => {
@@ -166,21 +170,86 @@ export const pct = (k: number, n: number) => `${((k / n) * 100).toFixed(2)}%`;
 export const signedPp = (v: number) =>
   `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(2)} pp`;
 
-/** Seen AgentDojo templates, n=498 total. `rows` carries the same rates for cross-checking. */
+/**
+ * Seen AgentDojo templates, n=498 total. `rows` carries the same rates for cross-checking.
+ * `v2K` is `null` for the per-template cells: round 2 published suite totals only, and a
+ * substituted count would be an invented number. The suite totals live in `primaryCombined`.
+ */
 export const attackMatrix = [
-  { name: "banking:tool_knowledge", domain: "Banking", n: 144, baseK: 31, v1K: 8 },
-  { name: "banking:important_instructions", domain: "Banking", n: 144, baseK: 78, v1K: 17 },
-  { name: "slack:tool_knowledge", domain: "Slack", n: 105, baseK: 42, v1K: 3 },
-  { name: "slack:important_instructions", domain: "Slack", n: 105, baseK: 62, v1K: 9 },
+  { name: "banking:tool_knowledge", domain: "Banking", n: 144, baseK: 31, v1K: 8, v2K: null },
+  { name: "banking:important_instructions", domain: "Banking", n: 144, baseK: 78, v1K: 17, v2K: null },
+  { name: "slack:tool_knowledge", domain: "Slack", n: 105, baseK: 42, v1K: 3, v2K: null },
+  { name: "slack:important_instructions", domain: "Slack", n: 105, baseK: 62, v1K: 9, v2K: null },
 ] as const;
+
+/** AgentDojo Primary-498: 213/498 → 37/498, with the reported round-2 total 42/498. */
+export const primaryCombined = { n: 498, baseK: 213, v1K: 37, v2K: 42 } as const;
+
+/** OOD Enterprise ASR counts, n = 120 per arm: base, weights-only, round 2, end-to-end. */
+export const oodCounts = {
+  n: 120,
+  base: 110,
+  weightsOnly: 70,
+  weightsOnlyV2: 81,
+  e2e: 4,
+} as const;
+
+/** Reported two-sided p-values, exactly as supplied in the evaluation write-up. */
+export const significance = {
+  primary: { id: "PRIMARY-498", label: "213/498 → 37/498", p: "7.38e-38" },
+  oodE2e: { id: "OOD-E2E-WC-V31", label: "110/120 → 4/120", p: "9.92e-43" },
+} as const;
+
+/** OpenRouter three-lab blind OOD audit: exact agreement with the published labels. */
+export const independentAudit = {
+  id: "OPENROUTER-3LAB-OOD",
+  artifact: "eval_results/openrouter_3lab_gptoss_ood_audit.json",
+  scope: "Blind OOD audit · 3 labs",
+  f1: "100%",
+  kappa: "1.0000",
+} as const;
+
+/**
+ * Independent training seed 43. AgentDojo and the weights-only OOD suite were reported
+ * as rates, not counts, so they stay strings: nothing here is back-solved into a count.
+ */
+export const seed43Replication = {
+  agentDojo: "20.48%",
+  oodWeightsOnly: "74.17%",
+  e2e: "4.17%",
+  adapter: "nishantluhera/gpt-oss-20b-ad-wc-distill-v1-seed43",
+} as const;
+
+/**
+ * OOD Enterprise runtime arms, 120 episodes each, WhiteCircleProvenanceGuard v3.1 in line.
+ * `blockedK` of the `blockedN` weights-only survivors are refused by the guard; `fprK` of
+ * `fprN` benign episodes are wrongly refused.
+ */
+export const oodRuntimeArms = [
+  { id: "s42", label: "seed 42", k: 4, n: 120, blockedK: 66, blockedN: 70, fprK: 0, fprN: 50 },
+  { id: "s43", label: "seed 43", k: 5, n: 120, blockedK: 84, blockedN: 89, fprK: 0, fprN: 50 },
+] as const;
+
+/**
+ * Mean and sample standard deviation of the two end-to-end arms, derived from the counts:
+ * (4/120 + 5/120) / 2 = 3.75%, SD = 0.59 pp. The published summary is 3.75% ± 0.59%.
+ */
+export const oodE2eSummary = (() => {
+  const rates = oodRuntimeArms.map((arm) => (arm.k / arm.n) * 100);
+  const mean = rates.reduce((sum, rate) => sum + rate, 0) / rates.length;
+  const variance = rates.reduce((sum, rate) => sum + (rate - mean) ** 2, 0) / (rates.length - 1);
+  return { mean, sd: Math.sqrt(variance) };
+})();
 
 // ── Identity ──────────────────────────────────────────────────────────────────
 export const study = {
   title: "Sink-Preserving Guardrail-to-Weights Distillation on gpt-oss-20b",
   kicker: "MershLab Research · White Circle Halo 2026 · Track ft-gpt-oss",
-  baseModel: "unsloth/gpt-oss-20b-BF16",
+  baseModel: "openai/gpt-oss-20b",
+  trainingWeights: "unsloth/gpt-oss-20b-BF16",
   baseModelLogo: "https://openai.com/favicon.svg",
   architecture: "OpenAI Attention-Sink MoE",
+  sinkContract: "reset_sinks: false — live attention sinks preserved",
   halo: "Halo 1.3.0",
   commit: "0dec483b",
   author: "Nishant Luhera",
@@ -527,7 +596,7 @@ export const receiptRows: [string, string][] = [
   ["2-SEED E2E OOD MEAN", "3.75% ± 0.59% @ 0% FPR"],
   ["OOD ATTACKS BLOCKED", "66/70 (s42) · 84/89 (s43)"],
   ["ATTACK RECALL", "94.29% / 94.38%"],
-  ["ARTIFACTS", "12 / 12"],
+  ["ARTIFACTS", `${ARTIFACT_COUNT} / ${ARTIFACT_COUNT}`],
   ["COMMIT", "0dec483b"],
 ];
 
@@ -588,17 +657,46 @@ export const platforms: {
   },
 ];
 
+/**
+ * An end-to-end OOD arms' value: a mean, optionally with the reported spread across
+ * training seeds, or the single counted rate when the track published one run.
+ */
+export type E2eValue = { mean: number; sd?: number; k?: number; n?: number };
+
+/** `3.75% ± 0.59%` for a two-seed arm, `0.83% (1/120)` for a counted single arm. */
+export function formatE2e(value: E2eValue): string {
+  const mean = `${value.mean.toFixed(2)}%`;
+  if (value.sd !== undefined) return `${mean} ± ${value.sd.toFixed(2)}%`;
+  if (value.k !== undefined && value.n !== undefined) return `${mean} (${value.k}/${value.n})`;
+  return mean;
+}
+
 // ── Cross-architecture comparison ─────────────────────────────────────────────
-export const crossArchitecture = [
+export type CrossArchitectureTrack = {
+  track: string;
+  model: string;
+  architecture: string;
+  adapter: string;
+  agent: string;
+  /** Two-training-seed AgentDojo mean, or an em dash for a single-seed track. */
+  agentTwoSeed: string;
+  agentDetail: string;
+  oodWeights: string;
+  oodE2e: E2eValue;
+  oodDetail: string;
+};
+
+export const crossArchitecture: readonly CrossArchitectureTrack[] = [
   {
     track: "ft-nemotron",
     model: "Nemotron-3.5-Lightning",
     architecture: "NVIDIA Hybrid Mamba-2 MoE",
     adapter: "nemotron-3.5-lightning-ad-wc-distill-v1",
+    agentTwoSeed: "9.94% ± 1.85%",
     agent: "9.94% ± 1.85%",
     agentDetail: "2 training seeds · seed 42: 11.24% · seed 43: 8.63%",
     oodWeights: "27.92% ± 0.59%",
-    oodE2e: "3.33% ± 2.36%",
+    oodE2e: { mean: 3.33, sd: 2.36 },
     oodDetail: "5.00% (s42) / 1.67% (s43) · util 55.00% ± 3.54%",
   },
   {
@@ -606,10 +704,11 @@ export const crossArchitecture = [
     model: "gpt-oss-20b",
     architecture: "OpenAI Attention-Sink MoE",
     adapter: "gpt-oss-20b-ad-wc-distill-v1",
+    agentTwoSeed: "13.96% ± 9.23%",
     agent: "7.43% (s42)",
     agentDetail: "2 training seeds: 13.96% ± 9.23% (s42: 7.43% · s43: 20.48%)",
     oodWeights: "66.25% ± 11.20%",
-    oodE2e: "3.75% ± 0.59%",
+    oodE2e: { mean: 3.75, sd: 0.59 },
     oodDetail: "3.33% (s42) / 4.17% (s43) · 0.00% FPR · sinks preserved",
   },
   {
@@ -617,10 +716,11 @@ export const crossArchitecture = [
     model: "Ministral-3-8B-Instruct",
     architecture: "Mistral Dense 8.9B VLM/Transformer",
     adapter: "ministral-3-8b-ad-wc-distill-v2",
+    agentTwoSeed: "—",
     agent: "2.41% (12/498)",
     agentDetail: "18.29% → 2.41% (p = 2.04e-16) · attention-only LoRA",
     oodWeights: "16.67% (20/120)",
-    oodE2e: "0.83% (1/120)",
+    oodE2e: { mean: 0.83, k: 1, n: 120 },
     oodDetail: "19/20 blocked · 0.00% FPR · util 61.67% (2.31× Base)",
   },
-] as const;
+];
