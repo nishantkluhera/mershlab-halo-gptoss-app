@@ -215,6 +215,11 @@ export function Article() {
             </p>
           </Row>
           <Row>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+              <a href="#sinks" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 6, border: "1px solid var(--ar-accent)", background: "rgba(185,56,21,0.08)", color: "var(--ar-accent)", fontSize: 12.5, fontWeight: 600, textDecoration: "none" }}>Attention-Sink Failure &amp; reset_sinks=false ↓</a>
+              <a href="#results" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 6, border: "1px solid var(--ar-rule)", background: "var(--ar-plate)", color: "var(--ar-ink)", fontSize: 12.5, fontWeight: 500, textDecoration: "none" }}>3-Seed + GSM8K (−1.0 pp) + 0/200 InjecAgent ↓</a>
+              <a href="#ablation" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 6, border: "1px solid var(--ar-rule)", background: "var(--ar-plate)", color: "var(--ar-ink)", fontSize: 12.5, fontWeight: 500, textDecoration: "none" }}>Honest R2 Negative Ablation ↓</a>
+            </div>
             <div className="ar-hero-cta">
               <Link to="/details" className="ar-hero-cta-link">
                 <span className="ar-hero-cta-body">
