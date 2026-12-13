@@ -286,7 +286,7 @@ export const provenance = {
   wcCert: {
     id: "WC-V31-CERT-231",
     artifact: "eval_results/gptoss_wc_distill_v1_audit.json",
-    verification: "231/231 = 100.0% agreement · 0.00% FPR",
+    verification: "231/231 = 100.0% attack recall (shared n=600 benign audit: 2/600 = 0.33% FPR)",
   },
   oodWeights: {
     id: "OOD-WEIGHTS-120",
