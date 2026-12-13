@@ -649,6 +649,13 @@ export const platforms: {
     darkInvert: false,
   },
   {
+    name: "Hugging Face",
+    logo: "https://huggingface.co/front/assets/huggingface_logo-noborder.svg",
+    role: "Model & dataset hosting",
+    detail: "Hosted LoRA adapters (v1, v1-seed43, v2) and mershlab-halo-data dataset",
+    darkInvert: false,
+  },
+  {
     name: "Lovable",
     logo: "https://www.google.com/s2/favicons?domain=lovable.dev&sz=128",
     role: "Interactive writeup",
