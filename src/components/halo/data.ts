@@ -651,7 +651,7 @@ export const platforms: {
   {
     name: "Lovable",
     logo: "https://www.google.com/s2/favicons?domain=lovable.dev&sz=128",
-    role: "Research publication",
+    role: "Interactive writeup",
     detail: "This article and its technical ledger",
     darkInvert: false,
   },

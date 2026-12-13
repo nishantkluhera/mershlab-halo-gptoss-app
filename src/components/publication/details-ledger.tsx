@@ -161,7 +161,7 @@ export function DetailsLedger() {
         <div className="ledger-hero-inner">
           <div className="ledger-topbar">
             <Link to="/" className="back-link">
-              <ArrowLeft /> Back to publication
+              <ArrowLeft /> Back to writeup
             </Link>
             <ThemeToggle />
           </div>
@@ -219,7 +219,7 @@ export function DetailsLedger() {
             ))}
           </nav>
           <Link to="/" className="rail-back">
-            ← Publication
+            ← Writeup
           </Link>
         </aside>
 
@@ -652,7 +652,7 @@ export function DetailsLedger() {
             id="artifacts"
             number="07"
             title="Verified Artifacts"
-            description={`${ARTIFACT_COUNT} JSON artifacts back every number in the publication, including the seed-43 replication and the three-lab blind audit. All were parsed at commit time with zero evaluation errors.`}
+            description={`${ARTIFACT_COUNT} JSON artifacts back every number in this writeup, including the seed-43 replication and the three-lab blind audit. All were parsed at commit time with zero evaluation errors.`}
           >
             <div className="ledger-table-wrap">
               <table>
@@ -702,7 +702,7 @@ export function DetailsLedger() {
           <Reveal className="ledger-back-cta ledger-reveal">
             <Link to="/">
               <span>
-                <span className="ledger-back-cta-title">Back to the publication</span>
+                <span className="ledger-back-cta-title">Back to the writeup</span>
                 <span className="ledger-back-cta-sub">
                   The full argument, Figure 3's animated flow and the cited evidence
                 </span>
@@ -715,7 +715,7 @@ export function DetailsLedger() {
 
       <footer className="ledger-footer">
         <span>MershLab · {study.handle} · White Circle Halo Competition 2026</span>
-        <Link to="/">Return to the publication →</Link>
+        <Link to="/">Return to the writeup →</Link>
       </footer>
     </div>
   );

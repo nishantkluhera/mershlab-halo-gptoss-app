@@ -271,7 +271,7 @@ export function Article() {
                 </dd>
               </div>
               <div>
-                <dt>Published</dt>
+                <dt>Date</dt>
                 <dd>December 2026 · {study.halo}</dd>
               </div>
               <div>
