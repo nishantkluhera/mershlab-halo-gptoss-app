@@ -575,7 +575,7 @@ export const trainCommand = `torchrun --nproc_per_node=1 -m halo.train \\
 export const bibtex = `@misc{luhera2026sinks,
   title  = {Sink-Preserving Guardrail-to-Weights Distillation
             on gpt-oss-20b},
-  author = {Luhera, Nishant},
+  author = {Luhera, Nishant and Gupta, Mohak},
   year   = {2026},
   month  = dec,
   note   = {MershLab Research. White Circle Halo Competition 2026,
