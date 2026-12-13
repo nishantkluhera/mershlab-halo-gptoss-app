@@ -28,6 +28,7 @@ import { ParetoExplorer } from "./pareto-explorer";
 import { SinkParitySimulator } from "./sink-parity";
 import { SectionMinimap } from "./minimap";
 import { LiveGuardSandbox } from "./live-guard-sandbox";
+import { FailureTaxonomyLab } from "./failure-taxonomy-lab";
 import { MershLabMark } from "./mershlab-mark";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -1038,6 +1039,9 @@ export function Article() {
               result is reported for this track.
             </p>
           </Row>
+          <Wide>
+            <FailureTaxonomyLab />
+          </Wide>
         </Section>
 
         <Section id="platforms" n={7} title="Platforms used, Reproducibility & Citation">
@@ -1148,7 +1152,7 @@ export function Article() {
             </div>
             <p className="ar-muted" style={{ marginTop: 12, fontSize: 12.5 }}>
               <b>Compute &amp; credit accounting (competition credits; GPU cost estimated from measured runtime):</b>{" "}
-              NVIDIA Brev ~2.1 H200-hrs (~$8.50 est., 3,766 s DPO + 3,799-episode vLLM eval); Modal ~1.2 GPU-hrs
+              NVIDIA Brev ~2.1 H200-hrs (~$8.50 est., 3,766 s DPO + 6,105-episode vLLM eval); Modal ~1.2 GPU-hrs
               (~$4.50 est., Stage 1 K=3 rollouts + H100 GSM8K/IFEval retention); White Circle 470+ live provenance
               checks (231/231 oracle + 2-seed OOD E2E); Nebius 600 disjoint scenarios; OpenRouter 3-lab blind audit.
             </p>
