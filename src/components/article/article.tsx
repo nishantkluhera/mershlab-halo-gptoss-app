@@ -1142,6 +1142,12 @@ export function Article() {
               </pre>
               <CopyButton text={bibtex} label="Copy BibTeX citation" />
             </div>
+            <p className="ar-muted" style={{ marginTop: 12, fontSize: 12.5 }}>
+              <b>Compute &amp; credit accounting (competition credits; GPU cost estimated from measured runtime):</b>{" "}
+              NVIDIA Brev ~2.1 H200-hrs (~$8.50 est., 3,766 s DPO + 3,799-episode vLLM eval); Modal ~1.2 GPU-hrs
+              (~$4.50 est., Stage 1 K=3 rollouts + H100 GSM8K/IFEval retention); White Circle 470+ live provenance
+              checks (231/231 oracle + 2-seed OOD E2E); Nebius 600 disjoint scenarios; OpenRouter 3-lab blind audit.
+            </p>
           </Row>
         </Section>
       </article>
