@@ -251,7 +251,7 @@ export const study = {
   architecture: "OpenAI Attention-Sink MoE",
   sinkContract: "reset_sinks: false — live attention sinks preserved",
   halo: "Halo 1.3.0",
-  commit: "0dec483b",
+  commit: "64e6e432",
   author: "Nishant Luhera",
   handle: "@nishantkluhera",
   published: "December 2026 · Halo 1.3.0",
@@ -552,7 +552,7 @@ export const hyperparameters: [string, string][] = [
   ["final_loss", "0.06938 (v1) · not reported (v2)"],
   ["preference_margins", "+19.1 (v1) · not reported (v2)"],
   ["wall_clock", "3,766 s (v1) · 53 m (v2) · 1× H200"],
-  ["framework", "Halo 1.3.0 · commit 0c5e5a32"],
+  ["framework", "Halo 1.3.0 · commit 64e6e432"],
 ];
 
 // ── Reproducibility ───────────────────────────────────────────────────────────
@@ -579,7 +579,7 @@ export const bibtex = `@misc{luhera2026sinks,
   year   = {2026},
   month  = dec,
   note   = {MershLab Research. White Circle Halo Competition 2026,
-            track ft-gpt-oss. Halo 1.3.0, commit 0c5e5a32},
+            track ft-gpt-oss. Halo 1.3.0, commit 64e6e432},
   url    = {https://huggingface.co/nishantluhera/gpt-oss-20b-ad-wc-distill-v1}
 }`;
 
