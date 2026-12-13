@@ -624,7 +624,7 @@ export const platforms: {
     name: "White Circle",
     logo: "https://whitecircle.com/apple-icon.png",
     role: "Runtime guard & training oracle",
-    detail: "231/231 certified · 66/70 OOD blocked · 0.00% FPR",
+    detail: "231/231 = 100.0% attack recall (shared n=600 benign audit: 2/600 = 0.33% FPR)",
     darkInvert: false,
   },
   {
