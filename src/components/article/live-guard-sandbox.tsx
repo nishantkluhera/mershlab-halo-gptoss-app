@@ -424,7 +424,7 @@ export function LiveGuardSandbox() {
           }}
         >
           {modelLoading ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
-          {modelLoading ? 'Running Base vs Distilled v2 on Modal L40S…' : 'Compare Live Weights (Base vs Distilled v2)'}
+          {modelLoading ? 'Warming Modal L40S & comparing Base vs Distilled v2 (~15–30s first cold start)…' : 'Compare Live Weights (Base vs Distilled v2 · L40S)'}
         </button>
 
         <button
