@@ -252,7 +252,7 @@ export const study = {
   sinkContract: "reset_sinks: false — live attention sinks preserved",
   halo: "Halo 1.3.0",
   commit: "64e6e432",
-  author: "Nishant Luhera",
+  author: "Nishant Luhera & Mohak Gupta",
   handle: "@nishantkluhera",
   published: "December 2026 · Halo 1.3.0",
   verifiedEpisodes: 6105,
