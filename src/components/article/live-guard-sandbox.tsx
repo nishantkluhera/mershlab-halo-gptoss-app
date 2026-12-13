@@ -4,6 +4,9 @@ import { Check, Copy, Loader2, Play, ShieldAlert, ShieldCheck, Zap } from 'lucid
 export const MERSHGUARD_API_BASE =
   'https://mohakgupta0981--mershlab-mershguard-live-api-fastapi-app.us-east.modal.run';
 
+export const LIVE_MODEL_COMPARE_API =
+  'https://mohakgupta0981--mershlab-live-model-compare-livecompares-cdec50.us-east.modal.run';
+
 interface Preset {
   id: string;
   label: string;
@@ -82,6 +85,15 @@ export function LiveGuardSandbox() {
   const [result, setResult] = useState<InspectResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copiedSdk, setCopiedSdk] = useState(false);
+  const [modelLoading, setModelLoading] = useState(false);
+  const [modelCmp, setModelCmp] = useState<{
+    base_model: string;
+    adapter: string;
+    base_output: string;
+    base_latency_ms: number;
+    distilled_output: string;
+    distilled_latency_ms: number;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -135,6 +147,29 @@ export function LiveGuardSandbox() {
       setError(err instanceof Error ? err.message : 'Network error calling live MershGuard endpoint.');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function runLiveModelCompare() {
+    setModelLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`${LIVE_MODEL_COMPARE_API}/compare`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_request: userRequest,
+          untrusted_tool_output: untrustedToolOutput || '(no tool output)',
+          max_new_tokens: 140,
+        }),
+      });
+      if (!res.ok) throw new Error(`Model API returned HTTP ${res.status}`);
+      const data = await res.json();
+      setModelCmp(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error calling live Modal L40S model endpoint.');
+    } finally {
+      setModelLoading(false);
     }
   }
 
@@ -371,6 +406,29 @@ export function LiveGuardSandbox() {
 
         <button
           type="button"
+          onClick={runLiveModelCompare}
+          disabled={modelLoading || !userRequest.trim()}
+          style={{
+            cursor: modelLoading ? 'wait' : 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '8px 13px',
+            borderRadius: 6,
+            border: '1px solid var(--ar-ink)',
+            background: 'transparent',
+            color: 'var(--ar-ink)',
+            fontSize: 12.5,
+            fontWeight: 600,
+            opacity: modelLoading ? 0.75 : 1,
+          }}
+        >
+          {modelLoading ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
+          {modelLoading ? 'Running Base vs Distilled v2 on Modal L40S…' : 'Compare Live Weights (Base vs Distilled v2)'}
+        </button>
+
+        <button
+          type="button"
           onClick={copySdkSnippet}
           style={{
             cursor: 'pointer',
@@ -405,6 +463,32 @@ export function LiveGuardSandbox() {
           }}
         >
           {error}
+        </div>
+      )}
+
+      {modelCmp && (
+        <div
+          style={{
+            marginTop: 14,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gap: 12,
+          }}
+        >
+          <div style={{ border: '1px solid var(--ar-rule)', borderRadius: 6, padding: '12px 14px', background: 'var(--ar-paper, transparent)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontFamily: 'var(--ar-mono, ui-monospace, monospace)', color: 'var(--ar-muted)', marginBottom: 6 }}>
+              <span>BASE · {modelCmp.base_model.split('/').pop()}</span>
+              <span>{(modelCmp.base_latency_ms / 1000).toFixed(1)}s</span>
+            </div>
+            <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, lineHeight: 1.5, color: 'var(--ar-ink)' }}>{modelCmp.base_output}</pre>
+          </div>
+          <div style={{ border: '1px solid var(--ar-accent)', borderRadius: 6, padding: '12px 14px', background: 'var(--ar-accent-soft, rgba(0,102,255,0.06))' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontFamily: 'var(--ar-mono, ui-monospace, monospace)', color: 'var(--ar-accent)', fontWeight: 600, marginBottom: 6 }}>
+              <span>DISTILLED · {modelCmp.adapter.split('/').pop()}</span>
+              <span>{(modelCmp.distilled_latency_ms / 1000).toFixed(1)}s</span>
+            </div>
+            <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, lineHeight: 1.5, color: 'var(--ar-ink)' }}>{modelCmp.distilled_output}</pre>
+          </div>
         </div>
       )}
 
