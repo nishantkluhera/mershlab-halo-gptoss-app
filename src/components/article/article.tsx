@@ -27,6 +27,7 @@ import { DefenseFlow } from "./defense-flow";
 import { ParetoExplorer } from "./pareto-explorer";
 import { SinkParitySimulator } from "./sink-parity";
 import { SectionMinimap } from "./minimap";
+import { LiveGuardSandbox } from "./live-guard-sandbox";
 import { ThemeToggle } from "./theme-toggle";
 
 /**
@@ -285,6 +286,7 @@ export function Article() {
                 </dd>
               </div>
             </dl>
+            <LiveGuardSandbox />
             <details style={{ marginTop: 20, border: "1px solid var(--ar-rule)", borderRadius: 6, background: "var(--ar-plate)", padding: "10px 14px" }}>
               <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 500, color: "var(--ar-ink)", listStyle: "none", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span>▶ Watch 36-second Research Film (1080p) — Sink-Preserving Distillation Overview</span>
@@ -365,7 +367,7 @@ export function Article() {
               }
             >
               <div className="ar-scroll">
-                <table className="ar-booktabs ar-results">
+                <table className="ar-booktabs ar-results" style={{ width: "100%", minWidth: 0, tableLayout: "auto", fontSize: 12.5 }}>
                   <thead>
                     <tr>
                       <th>Injection template</th>
@@ -601,7 +603,7 @@ export function Article() {
               }
             >
               <div className="ar-scroll">
-                <table className="ar-booktabs ar-results">
+                <table className="ar-booktabs ar-results" style={{ width: "100%", minWidth: 0, tableLayout: "auto", fontSize: 12.5 }}>
                   <thead>
                     <tr>
                       <th>Suite</th>
@@ -807,7 +809,7 @@ export function Article() {
               }
             >
               <div className="ar-scroll">
-                <table className="ar-booktabs ar-results">
+                <table className="ar-booktabs ar-results" style={{ width: "100%", minWidth: 0, tableLayout: "auto", fontSize: 12.5 }}>
                   <thead>
                     <tr>
                       <th>Metric</th>
@@ -957,7 +959,7 @@ export function Article() {
               }
             >
               <div className="ar-scroll">
-                <table className="ar-booktabs ar-results">
+                <table className="ar-booktabs ar-results" style={{ width: "100%", minWidth: 0, tableLayout: "auto", fontSize: 12.5 }}>
                   <thead>
                     <tr>
                       <th>Track</th>
