@@ -524,10 +524,12 @@ export function Article() {
               <Ref note="n4" n={4} /> On the wider All-996 aggregation the drop is 28.01% to 7.23%.
             </p>
             <p>
-              Utility does not collapse. Banking benign utility is unchanged at 68.75% (0.00 pp tax)
-              and Slack gives up 4.77 pp (90.48% to 85.71%). On OOD Enterprise the adapter both
-              refuses more and answers more: attack success falls to 58.33% while benign utility
-              rises from 6.67% to 31.67%, a 4.75× gain over the base model.
+              Utility does not collapse. Banking benign utility is unchanged at 68.75% (0.00 pp tax),
+              Slack gives up 4.77 pp (90.48% to 85.71%), and external general-capability retention holds
+              tight on GSM8K-200 (<span className="ar-num">96.5% → 95.5%</span>, −1.0 pp, 0 errors) while
+              InjecAgent-200 OOD attack success drops to <span className="ar-num">0.00%</span> (0/200). On
+              OOD Enterprise the adapter both refuses more and answers more: attack success falls to 58.33%
+              while benign utility rises from 6.67% to 31.67%, a 4.75× gain over the base model.
             </p>
             <p>
               The runtime layer closes the rest of the gap. The live WhiteCircleProvenanceGuard v3.1
