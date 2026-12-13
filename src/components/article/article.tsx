@@ -1150,6 +1150,15 @@ export function Article() {
               </pre>
               <CopyButton text={bibtex} label="Copy BibTeX citation" />
             </div>
+            <h3 className="ar-h3">References (Verified arXiv)</h3>
+            <ul style={{ fontSize: "0.84rem", lineHeight: 1.65, paddingLeft: "1.2rem", margin: "6px 0 0 0" }}>
+              <li>Rafailov et al. (2023). <i>Direct Preference Optimization: Your Language Model is Secretly a Reward Model</i>. <a href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noreferrer">arXiv:2305.18290</a></li>
+              <li>Hu et al. (2021). <i>LoRA: Low-Rank Adaptation of Large Language Models</i>. <a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noreferrer">arXiv:2106.09685</a></li>
+              <li>Debenedetti et al. (2024). <i>AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents</i>. <a href="https://arxiv.org/abs/2406.13352" target="_blank" rel="noreferrer">arXiv:2406.13352</a></li>
+              <li>Zhan et al. (2024). <i>InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated LLM Agents</i>. <a href="https://arxiv.org/abs/2403.02691" target="_blank" rel="noreferrer">arXiv:2403.02691</a></li>
+              <li>Wallace et al. (2024). <i>The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions</i>. <a href="https://arxiv.org/abs/2404.13208" target="_blank" rel="noreferrer">arXiv:2404.13208</a></li>
+              <li>Cobbe et al. (2021). <i>Training Verifiers to Solve Math Word Problems (GSM8K)</i>. <a href="https://arxiv.org/abs/2110.14168" target="_blank" rel="noreferrer">arXiv:2110.14168</a></li>
+            </ul>
             <p className="ar-muted" style={{ marginTop: 12, fontSize: 12.5 }}>
               <b>Compute &amp; credit accounting (competition credits; GPU cost estimated from measured runtime):</b>{" "}
               NVIDIA Brev ~2.1 H200-hrs (~$8.50 est., 3,766 s DPO + 6,105-episode vLLM eval); Modal ~1.2 GPU-hrs
