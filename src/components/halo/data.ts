@@ -629,7 +629,7 @@ export const platforms: {
   },
   {
     name: "NVIDIA",
-    logo: "https://cdn.simpleicons.org/nvidia/111827",
+    logo: "https://cdn.simpleicons.org/nvidia/76B900",
     role: "H200 compute · Halo 1.3.0",
     detail: "1× H200 · 3,766 s training · 0 eval errors",
     darkInvert: true,

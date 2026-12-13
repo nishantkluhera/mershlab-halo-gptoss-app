@@ -275,7 +275,7 @@
  * colour or plate has to guess what "dark" means; booktabs hairlines become
  * rgba(255,255,255,0.10), a crisp printed rule rather than a grey smear.
  */
-[data-theme="dark"] {
+[data-theme="dark"], .dark {
   color-scheme: dark;
   --ar-paper: #0B0D11;
   --ar-ink: #E8EAF0;
@@ -309,7 +309,12 @@
 }
 [data-theme="dark"] body { background-color: #0B0D11; color: var(--ar-ink); }
 /* Dark-ink platform marks invert once, cleanly; the rest keep their own artwork. */
-[data-theme="dark"] .ar-logo[data-dark="invert"] { filter: grayscale(1) invert(1); opacity: 0.92; }
+[data-theme="dark"] .ar-logo[data-dark="invert"],
+[data-theme="dark"] .ar-logo[src*="openai"],
+[data-theme="dark"] .ar-logo[src*="modal"],
+.dark .ar-logo[data-dark="invert"],
+.dark .ar-logo[src*="openai"],
+.dark .ar-logo[src*="modal"] { filter: grayscale(1) invert(1) brightness(1.1); opacity: 0.94; }
 [data-theme="dark"] .ar-box { fill: var(--ar-plate); }
 [data-theme="dark"] .ledger-hero { background: #12151C; border-bottom: 1px solid var(--ar-rule); }
 [data-theme="dark"] .ledger-callout { background: rgba(251, 146, 60, 0.10); }
