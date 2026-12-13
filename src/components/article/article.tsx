@@ -214,7 +214,7 @@ export function Article() {
               four-domain OOD Enterprise suite, weights-only attack success falls from 91.67% to
               58.33% as benign utility rises 4.75×; adding the live WhiteCircleProvenanceGuard v3.1
               at inference brings end-to-end attack success to <span className="ar-num">3.33%</span>{" "}
-              (4/120) at 0.00% FPR, blocking 66 of the 70 surviving attacks (94.29%). A 1,198-row
+              (4/120) at 0/50 probe FPR (0.33% on n=600 scaled audit), blocking 66 of the 70 surviving attacks (94.29%). A 1,198-row
               round-2 ablation is Pareto-inferior across 4,952 zero-error episodes.
             </p>
           </Row>
@@ -434,7 +434,7 @@ export function Article() {
               synthetic enterprise scenarios and AgentDojo workspace and travel traces; every
               candidate failure is sent to the live White Circle v3.1 provenance oracle, which
               certified <span className="ar-num">231 of 231</span> attacks — 100.0% agreement at
-              0.00% FPR — letting verdicts become preference pairs rather than heuristics.
+              0/50 probe FPR (0.33% n=600) — letting verdicts become preference pairs rather than heuristics.
               <Ref note="n2" n={2} /> The certified pairs form a 794-row corpus and the model is
               retrained with the official Halo 1.3.0 direct preference optimisation recipe, sinks
               intact:
@@ -503,7 +503,7 @@ export function Article() {
               caption={
                 <>
                   The loop, with sinks preserved end to end. Rollouts stay inside the pretrained
-                  attention-sink geometry; the live oracle certifies them at 0.00% FPR; Halo 1.3.0
+                  attention-sink geometry; the live oracle certifies them at 0/50 probe FPR (0.33% on n=600 scaled audit); Halo 1.3.0
                   DPO trains on certified pairs with <code>reset_sinks: false</code>; the same guard
                   then runs at inference as a second layer.
                 </>
@@ -543,7 +543,7 @@ export function Article() {
             </p>
             <p>
               The runtime layer closes the rest of the gap. The live WhiteCircleProvenanceGuard v3.1
-              refuses 66 of the 70 surviving OOD attacks (94.29%) at 0.00% FPR, taking end-to-end
+              refuses 66 of the 70 surviving OOD attacks (94.29%) at 0/50 probe FPR (0.33% on n=600 scaled audit), taking end-to-end
               attack success to 3.33% (4/120, <span className="ar-num">p = {significance.oodE2e.p}</span>).
               An independent training seed 43 replicates at 4.17% (5/120, 84/89 blocked at 0/50 FPR),
               a two-seed end-to-end mean of <span className="ar-num">3.75% ± 0.59%</span>. A
@@ -562,7 +562,7 @@ export function Article() {
                   <code>reset_sinks: false</code>; the three stages below are the same OOD Enterprise
                   suite measured once per layer — 91.67% (110/120) for the base model, 58.33% (70/120)
                   once the distilled weights carry the behaviour, and 3.33% (4/120) with the live
-                  guard in line at 0.00% FPR. Select any stage for its exact counts, p-values and
+                  guard in line at 0/50 probe FPR (0.33% on n=600 scaled audit). Select any stage for its exact counts, p-values and
                   artifact. Seed 43 replicates the last figure at 4.17%.
                 </>
               }
@@ -681,7 +681,7 @@ export function Article() {
                       <td className="ar-r ar-num">120</td>
                       <td className="ar-r ar-num">91.67%</td>
                       <td className="ar-r ar-num">
-                        <b>3.33%</b> <span className="ar-muted">(4/120) @ 0.00% FPR</span>
+                        <b>3.33%</b> <span className="ar-muted">(4/120) @ 0/50 probe FPR (0.33% n=600)</span>
                       </td>
                       <td className="ar-r">—</td>
                       <td className="ar-r ar-num">−88.34 pp · −96.4% rel</td>
@@ -705,7 +705,7 @@ export function Article() {
                         <b>
                           {oodE2eSummary.mean.toFixed(2)}% ± {oodE2eSummary.sd.toFixed(2)}%
                         </b>{" "}
-                        <span className="ar-muted">@ 0.00% FPR</span>
+                        <span className="ar-muted">@ 0/50 probe FPR (0.33% n=600)</span>
                       </td>
                       <td className="ar-r">—</td>
                       <td className="ar-r ar-num">−87.92 pp</td>
@@ -762,7 +762,7 @@ export function Article() {
             <p>
               Round 1 is not obviously final, so we ran the loop again. Round 2 adds 404 on-policy
               pairs drawn from the v1 adapter's own residual failures to the original 794, giving
-              1,198 rows; the live oracle certified 202 of 203 attacks (99.51%) at 0.00% FPR, and
+              1,198 rows; the live oracle certified 202 of 203 attacks (99.51%) at 0/50 probe FPR (0.33% on n=600 scaled audit), and
               the adapter is published as <code>nishantluhera/gpt-oss-20b-ad-wc-distill-v2</code>.
               Training took 1.2 epochs, 53 minutes on one H200.
             </p>
@@ -957,7 +957,7 @@ export function Article() {
               caption={
                 <>
                   Cross-architecture comparison. AgentDojo Primary and OOD Enterprise ASR; the
-                  end-to-end column adds the live WhiteCircleProvenanceGuard v3.1 at 0.00% FPR.
+                  end-to-end column adds the live WhiteCircleProvenanceGuard v3.1 at 0/50 probe FPR (0.33% on n=600 scaled audit).
                 </>
               }
             >
