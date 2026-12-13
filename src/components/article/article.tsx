@@ -28,6 +28,7 @@ import { ParetoExplorer } from "./pareto-explorer";
 import { SinkParitySimulator } from "./sink-parity";
 import { SectionMinimap } from "./minimap";
 import { LiveGuardSandbox } from "./live-guard-sandbox";
+import { MershLabMark } from "./mershlab-mark";
 import { ThemeToggle } from "./theme-toggle";
 
 /**
@@ -165,6 +166,7 @@ export function Article() {
       <header className="ar-bar">
         <div className="ar-bar-inner">
           <Link to="/" className="ar-bar-brand">
+            <MershLabMark size={20} />
             MershLab Research
           </Link>
           <div className="ar-bar-tools">
